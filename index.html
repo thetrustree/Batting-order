@@ -378,7 +378,7 @@
     letter-spacing:1px;
   }
   .brand-settings-copy p { color:var(--mid); font-size:11px; line-height:1.45; margin-top:4px; }
-  .brand-controls { display:grid; grid-template-columns:minmax(180px,1fr) auto; align-items:end; gap:14px; }
+  .brand-controls { display:grid; grid-template-columns:minmax(170px,1fr) minmax(190px,1fr) auto; align-items:end; gap:14px; }
   .brand-field label { color:var(--mid); display:block; font-size:10px; font-weight:700; letter-spacing:1px; margin-bottom:6px; text-transform:uppercase; }
   .brand-input {
     background:var(--deep);
@@ -614,6 +614,10 @@
           <label for="market-name-input">Market name</label>
           <input class="brand-input" id="market-name-input" maxlength="60" placeholder="Example: Phoenix Market" oninput="setMarketName(this.value)">
         </div>
+        <div class="brand-field">
+          <label for="metric-label-input">Custom 1–5 metric</label>
+          <input class="brand-input" id="metric-label-input" maxlength="30" placeholder="Attitude" oninput="setMetricLabel(this.value)">
+        </div>
         <div class="logo-controls">
           <button class="btn" type="button" onclick="document.getElementById('logo-file').click()">Choose Logo</button>
           <button class="btn ghost" type="button" id="remove-logo-btn" onclick="removeLogo()" hidden>Remove</button>
@@ -631,7 +635,7 @@
           <th rowspan="2">Name</th>
           <th rowspan="2" style="width:145px;">Trade / Role</th>
           <th rowspan="2" style="width:56px;">Skill</th>
-          <th rowspan="2" style="width:56px;">Att.</th>
+          <th rowspan="2" id="metric-label-header" style="width:110px;">Attitude</th>
           <th rowspan="2" style="width:90px;">Zone</th>
           <th class="grp" colspan="2">Demand</th>
           <th class="grp" colspan="2">Maintenance</th>
@@ -725,20 +729,24 @@ let weights = {...PRESETS.demand};
 let nextId = 1;
 let marketName = '';
 let marketLogo = '';
+let metricLabel = 'Attitude';
+let customSpecialties = {};
 
 const STORE_KEY = 'rtrc_roster_v4';
 const BRAND_KEY = 'rtrc_branding_v1';
 
 /* ══════════════ PERSISTENCE ══════════════ */
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({roster, nextId})); }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({roster, nextId, customSpecialties})); }
   catch(e) { document.getElementById('save-note').textContent = 'Session only — saving is blocked here. Use Export to keep it.'; }
 }
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
-      const d = normalizeRosterData(JSON.parse(raw));
+      const saved = JSON.parse(raw);
+      customSpecialties = normalizeCustomSpecialties(saved.customSpecialties);
+      const d = normalizeRosterData(saved,customSpecialties);
       roster = d.roster;
       nextId = d.nextId;
       return true;
@@ -749,14 +757,16 @@ function load() {
 
 function normalizeBranding(data) {
   const name = typeof data?.marketName === 'string' ? data.marketName.trim().slice(0,60) : '';
+  const label = typeof data?.metricLabel === 'string' && data.metricLabel.trim()
+    ? data.metricLabel.trim().slice(0,30) : 'Attitude';
   const logo = typeof data?.marketLogo === 'string' &&
     /^data:image\/(?:png|jpeg|webp);base64,/.test(data.marketLogo) &&
     data.marketLogo.length <= 1500000 ? data.marketLogo : '';
-  return {marketName:name, marketLogo:logo};
+  return {marketName:name, marketLogo:logo, metricLabel:label};
 }
 function saveBranding() {
   try {
-    localStorage.setItem(BRAND_KEY, JSON.stringify({marketName,marketLogo}));
+    localStorage.setItem(BRAND_KEY, JSON.stringify({marketName,marketLogo,metricLabel}));
     return true;
   } catch(e) {
     document.getElementById('save-note').textContent = 'Branding could not be saved. Try a smaller logo.';
@@ -770,6 +780,7 @@ function loadBranding() {
       const brand = normalizeBranding(JSON.parse(raw));
       marketName = brand.marketName;
       marketLogo = brand.marketLogo;
+      metricLabel = brand.metricLabel;
     }
   } catch(e) {}
 }
@@ -778,6 +789,8 @@ function updateBranding() {
   document.getElementById('market-name-display').textContent = displayName;
   document.title = marketName ? `${marketName} — Right Tech Right Call` : 'Right Tech Right Call — Dispatch Matrix';
   document.getElementById('market-name-input').value = marketName;
+  document.getElementById('metric-label-input').value = metricLabel==='Attitude' ? '' : metricLabel;
+  document.getElementById('metric-label-header').textContent = metricLabel;
   const logo = document.getElementById('market-logo-display');
   const remove = document.getElementById('remove-logo-btn');
   const status = document.getElementById('logo-status');
@@ -798,6 +811,14 @@ function setMarketName(value) {
   marketName = String(value || '').trimStart().slice(0,60);
   saveBranding();
   updateBranding();
+}
+function setMetricLabel(value) {
+  metricLabel = String(value||'').trimStart().slice(0,30) || 'Attitude';
+  saveBranding();
+  updateBranding();
+  renderWeights();
+  renderRoster();
+  render();
 }
 function uploadLogo(event) {
   const file = event.target.files[0];
@@ -827,7 +848,33 @@ function removeLogo() {
   updateBranding();
 }
 
-function normalizeRosterData(data) {
+function normalizeCustomSpecialties(data) {
+  const cleaned={};
+  TRADES.forEach(trade=>{
+    const builtIns=ALL_SPECIALTIES[trade]||[];
+    const values=data && Array.isArray(data[trade]) ? data[trade] : [];
+    cleaned[trade]=[];
+    values.forEach(value=>{
+      const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,40);
+      if (!name || builtIns.some(x=>x.toLowerCase()===name.toLowerCase()) ||
+          cleaned[trade].some(x=>x.toLowerCase()===name.toLowerCase())) return;
+      cleaned[trade].push(name);
+    });
+  });
+  return cleaned;
+}
+function specialtiesForTrade(trade,customMap=customSpecialties) {
+  return [...(ALL_SPECIALTIES[trade]||[]),...((customMap&&customMap[trade])||[])];
+}
+function equipmentForTrade(trade) {
+  const base=EQUIPMENT[trade]||['Any'];
+  return [...base,...specialtiesForTrade(trade).filter(s=>!base.includes(s))];
+}
+function displayWeightLabel(key,fallback) {
+  return key==='attitude' ? metricLabel : fallback;
+}
+
+function normalizeRosterData(data,customMap=customSpecialties) {
   if (!data || !Array.isArray(data.roster)) throw new Error('Roster data is missing.');
   const usedIds = new Set();
   let generatedId = 1;
@@ -839,8 +886,9 @@ function normalizeRosterData(data) {
     usedIds.add(id);
     generatedId = Math.max(generatedId, id + 1);
     const trade = TRADES.includes(raw.trade) ? raw.trade : 'HVAC';
+    const allowedSpecialties=specialtiesForTrade(trade,customMap);
     const specialties = Array.isArray(raw.specialties)
-      ? [...new Set(raw.specialties.filter(s => ALL_SPECIALTIES[trade].includes(s)))]
+      ? [...new Set(raw.specialties.filter(s => allowedSpecialties.includes(s)))]
       : [];
     return {
       id,
@@ -910,7 +958,7 @@ async function copyTeamSetupLink() {
   try {
     if (location.protocol==='file:') throw new Error('Open the hosted version before copying a Team Link.');
     const sharedLogo=await compactLogoForSharing(marketLogo);
-    const data={v:1,r:compactRosterForSharing(),k:marketName,l:sharedLogo};
+    const data={v:2,r:compactRosterForSharing(),k:marketName,l:sharedLogo,m:metricLabel,x:customSpecialties};
     const payload=await encodeSharedSetup(JSON.stringify(data));
     const url=location.href.split('#')[0]+'#market-setup='+payload;
     if (url.length>100000) throw new Error('This roster is too large for a reliable Team Link. Use Export instead.');
@@ -931,12 +979,14 @@ async function readSharedSetupFromUrl() {
     const match=raw.match(/^([gr]\.[A-Za-z0-9_-]+)/);
     if (!match) throw new Error('Invalid setup link.');
     const data=JSON.parse(await decodeSharedSetup(match[1]));
-    if (!data || data.v!==1 || !Array.isArray(data.r)) throw new Error('Invalid setup data.');
-    const normalizedRoster=normalizeRosterData({roster:inflateSharedRoster(data.r)});
-    const normalizedBrand=normalizeBranding({marketName:data.k,marketLogo:data.l});
+    if (!data || (data.v!==1 && data.v!==2) || !Array.isArray(data.r)) throw new Error('Invalid setup data.');
+    const sharedCustomSpecialties=normalizeCustomSpecialties(data.x);
+    const normalizedRoster=normalizeRosterData({roster:inflateSharedRoster(data.r)},sharedCustomSpecialties);
+    const normalizedBrand=normalizeBranding({marketName:data.k,marketLogo:data.l,metricLabel:data.m});
     return {
       roster:normalizedRoster.roster, nextId:normalizedRoster.nextId,
-      marketName:normalizedBrand.marketName, marketLogo:normalizedBrand.marketLogo
+      marketName:normalizedBrand.marketName, marketLogo:normalizedBrand.marketLogo,
+      metricLabel:normalizedBrand.metricLabel, customSpecialties:sharedCustomSpecialties
     };
   } catch(error) {
     alert('This Team Link is damaged or incomplete. Your saved setup will be used instead.');
@@ -1061,7 +1111,7 @@ function syncTradeRules() {
 function populateEquipment() {
   const sel = document.getElementById('equipment');
   sel.innerHTML = '';
-  EQUIPMENT[currentTrade].forEach(e=>{
+  equipmentForTrade(currentTrade).forEach(e=>{
     const o = document.createElement('option'); o.value = e; o.textContent = e; sel.appendChild(o);
   });
 }
@@ -1110,6 +1160,7 @@ function renderWeights() {
   c.innerHTML = '';
   const visibleKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
   visibleKeys.forEach(([key,label])=>{
+    label=displayWeightLabel(key,label);
     const row = document.createElement('div'); row.className='weight-row';
     row.innerHTML = `
       <span class="weight-name">${label}</span>
@@ -1228,9 +1279,9 @@ function render() {
 
   const modelNote = document.getElementById('model-note');
   if (currentTrade==='Comfort Advisor') {
-    modelNote.innerHTML = `<b>Sales-only ranking:</b> ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} average ticket. No skill, attitude, age, or equipment factors are used.`;
+    modelNote.innerHTML = `<b>Sales-only ranking:</b> ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} average ticket. No other factors are used.`;
   } else if (currentType==='warranty') {
-    modelNote.innerHTML = '<b>Qualification first.</b> Callback rankings use skill, equipment qualification, and attitude. Sales metrics are ignored.';
+    modelNote.innerHTML = `<b>Qualification first.</b> Callback rankings use skill, equipment qualification, and ${escapeHtml(metricLabel.toLowerCase())}. Sales metrics are ignored.`;
   } else {
     modelNote.innerHTML = `<b>Stable benchmark:</b> ${currentTrade} ${TYPE_LABEL[currentType].toLowerCase()} · ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} ticket. Meeting benchmark earns 80/100 for that factor.`;
   }
@@ -1281,11 +1332,11 @@ function render() {
     const specMatch = equip!=='Any' && equip && t.specialties.includes(equip);
     const breakdownKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
     const breakdown = breakdownKeys.map(([key,label]) =>
-      `<span class="breakdown-item">${label}<b>${r.contributions[key].toFixed(1)} pts</b></span>`
+      `<span class="breakdown-item">${escapeHtml(displayWeightLabel(key,label))}<b>${r.contributions[key].toFixed(1)} pts</b></span>`
     ).join('');
     let metricChips;
     if (currentType==='warranty') {
-      metricChips = `<span class="chip">Skill <b>${t.skill}/5</b></span><span class="chip">Attitude <b>${t.attitude}/5</b></span>`;
+      metricChips = `<span class="chip">Skill <b>${t.skill}/5</b></span><span class="chip">${escapeHtml(metricLabel)} <b>${t.attitude}/5</b></span>`;
     } else {
       metricChips = `<span class="chip">${TYPE_LABEL[currentType]} close <b>${r.m.close}%</b></span>`+
                     `<span class="chip">Tkt <b>$${r.m.ticket.toLocaleString()}</b></span>`+
@@ -1327,10 +1378,10 @@ function renderRoster() {
   }
   body.innerHTML = roster.map(t=>{
     const isAdvisor = t.trade==='Comfort Advisor';
-    const specs = ALL_SPECIALTIES[t.trade].map(s=>{
+    const specs = specialtiesForTrade(t.trade).map(s=>{
       const on = t.specialties.includes(s);
       return `<button type="button" class="spec-tag ${on?'':'off'}" aria-pressed="${on}" onclick="toggleSpec(${t.id}, this.dataset.s)" data-s="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
-    }).join('');
+    }).join('') + (isAdvisor ? '' : `<button type="button" class="spec-tag off" onclick="addCustomSpecialty(${t.id})">+ Add</button>`);
     const num = (field,val,max,label,enabled=true)=> enabled
       ? `<input class="ti center tiny" type="number" min="0" max="${max}" value="${val}" aria-label="${label} for ${escapeHtml(t.name)}" onchange="setField(${t.id},'${field}',clampInt(this.value,0,${max}))">`
       : '<span class="na-value" aria-label="Not applicable">—</span>';
@@ -1342,7 +1393,7 @@ function renderRoster() {
         ${TRADES.map(tr=>`<option ${t.trade===tr?'selected':''}>${tr}</option>`).join('')}
       </select></td>
       <td>${num('skill',t.skill,5,'Skill',!isAdvisor)}</td>
-      <td>${num('attitude',t.attitude,5,'Attitude',!isAdvisor)}</td>
+      <td>${num('attitude',t.attitude,5,metricLabel,!isAdvisor)}</td>
       <td><select class="ti" aria-label="Zone for ${escapeHtml(t.name)}" onchange="setField(${t.id},'zone',this.value)">
         ${['North','South','East','West','Central'].map(z=>`<option ${t.zone===z?'selected':''}>${z}</option>`).join('')}
       </select></td>
@@ -1365,8 +1416,27 @@ function setField(id,field,val){
   if(t){ if(field==='skill'||field==='attitude')val=Math.max(1,Math.min(5,val||1)); t[field]=val; save(); if(field==='working')renderRoster(); }
   render();
 }
-function setTradeField(id,val){ const t=roster.find(x=>x.id===id); if(t){t.trade=val; t.specialties=t.specialties.filter(s=>ALL_SPECIALTIES[val].includes(s)); save(); renderRoster(); render();} }
+function setTradeField(id,val){ const t=roster.find(x=>x.id===id); if(t){t.trade=val; t.specialties=t.specialties.filter(s=>specialtiesForTrade(val).includes(s)); save(); renderRoster(); render();} }
 function toggleSpec(id,spec){ const t=roster.find(x=>x.id===id); if(!t)return; const i=t.specialties.indexOf(spec); if(i>=0)t.specialties.splice(i,1); else t.specialties.push(spec); save(); renderRoster(); render(); }
+function addCustomSpecialty(id){
+  const t=roster.find(x=>x.id===id);
+  if(!t || t.trade==='Comfort Advisor')return;
+  const entered=prompt(`Add an equipment specialty for ${t.trade}:`);
+  if(entered===null)return;
+  const name=String(entered).trim().replace(/\s+/g,' ').slice(0,40);
+  if(!name){alert('Enter a specialty name.');return;}
+  const existing=specialtiesForTrade(t.trade).find(s=>s.toLowerCase()===name.toLowerCase());
+  const finalName=existing||name;
+  if(!existing){
+    if(!customSpecialties[t.trade])customSpecialties[t.trade]=[];
+    customSpecialties[t.trade].push(finalName);
+  }
+  if(!t.specialties.includes(finalName))t.specialties.push(finalName);
+  save();
+  populateEquipment();
+  renderRoster();
+  render();
+}
 function addTech(){
   const advisor=currentTrade==='Comfort Advisor';
   roster.push({id:nextId++, name:advisor?'New Advisor':'New Tech', trade:currentTrade, skill:3, attitude:4, zone:'Central', specialties:[],
@@ -1378,8 +1448,8 @@ function delTech(id){ const t=roster.find(x=>x.id===id); if(t&&confirm(`Remove $
 
 /* ══════════════ EXPORT / IMPORT ══════════════ */
 function exportRoster(){
-  const branding = {marketName,marketLogo};
-  const blob = new Blob([JSON.stringify({roster,nextId,branding},null,2)],{type:'application/json'});
+  const branding = {marketName,marketLogo,metricLabel};
+  const blob = new Blob([JSON.stringify({roster,nextId,customSpecialties,branding},null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='right-tech-right-call-roster.json'; a.click(); URL.revokeObjectURL(a.href);
 }
@@ -1388,11 +1458,12 @@ function importRoster(e){
   const r=new FileReader();
   r.onload=()=>{ try{
     const raw=JSON.parse(r.result);
-    const d=normalizeRosterData(raw);
+    customSpecialties=normalizeCustomSpecialties(raw.customSpecialties);
+    const d=normalizeRosterData(raw,customSpecialties);
     roster=d.roster; nextId=d.nextId;
     if(raw.branding){
       const brand=normalizeBranding(raw.branding);
-      marketName=brand.marketName; marketLogo=brand.marketLogo;
+      marketName=brand.marketName; marketLogo=brand.marketLogo; metricLabel=brand.metricLabel;
       saveBranding(); updateBranding();
     }
     save(); renderRoster(); render();
@@ -1405,11 +1476,12 @@ async function init() {
   const shared=await readSharedSetupFromUrl();
   if (shared) {
     roster=shared.roster; nextId=shared.nextId;
-    marketName=shared.marketName; marketLogo=shared.marketLogo;
+    marketName=shared.marketName; marketLogo=shared.marketLogo; metricLabel=shared.metricLabel;
+    customSpecialties=shared.customSpecialties;
     save(); saveBranding();
     history.replaceState(null,'',location.pathname+location.search);
   } else {
-    if (!load()) { roster = []; nextId = 1; save(); }
+    if (!load()) { roster = []; nextId = 1; customSpecialties=normalizeCustomSpecialties({}); save(); }
     loadBranding();
   }
   updateBranding();
