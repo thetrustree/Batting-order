@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Right Tech Right Call — Dispatch Matrix</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #002C42;
+    --steel:  #0D5580;
+    --orange: #FB4700;
+    --orange-light: #FFD1A8;
+    --white:  #060201;
+    --off:    #FFFFFF;
+    --mid:    #0D5580;
+    --light:  #002C42;
+    --panel:  #FFFFFF;
+    --deep:   #F2F6F7;
+    --border: #BDD1D4;
+    --green:  #0088D9;
+    --red:    #FB4700;
+    --ink:    #060201;
+  }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    padding: 26px 40px 20px;
+    border-bottom: 4px solid var(--orange);
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .header-brand { display:flex; align-items:center; gap:16px; min-width:0; }
+  .market-logo {
+    width:96px;
+    height:88px;
+    object-fit:contain;
+    background:transparent;
+    border:0;
+    border-radius:0;
+    padding:0;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.38));
+    flex-shrink:0;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    background: var(--orange);
+  }
+  .header-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(18px, 2.4vw, 24px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    line-height: 1;
+  }
+  .header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(30px, 5vw, 50px);
+    font-weight: 900;
+    line-height: 0.95;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .header h1 span { color: var(--orange); }
+  .header-sub { margin-top: 6px; font-size: 13px; color: var(--border); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid);
+    background: var(--deep);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--white); border-color: var(--orange); }
+  .tab.active { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .panel-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--steel);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  /* ── DISPATCH LAYOUT ── */
+  .dispatch-main {
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    min-height: calc(100vh - 116px);
+  }
+  .setup-panel {
+    background: var(--panel);
+    padding: 30px 34px;
+    border-right: 1px solid rgba(13,40,60,0.12);
+  }
+  .board-panel {
+    background: var(--deep);
+    padding: 30px 36px;
+  }
+
+  .field-group { margin-bottom: 22px; }
+  .field-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--mid);
+    margin-bottom: 8px; display: block;
+  }
+  .field-desc { font-size: 11px; color: var(--mid); margin-bottom: 9px; }
+
+  /* Pills */
+  .pill-group { display: flex; gap: 7px; flex-wrap: wrap; }
+  .pill {
+    background: var(--deep);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 15px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--mid);
+    cursor: pointer; transition: all 0.15s; user-select: none;
+    appearance: none;
+  }
+  .setup-panel .pill { background: var(--off); }
+  .pill:hover { border-color: var(--orange); color: var(--white); }
+  .pill.active { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+  /* Inputs */
+  .num-input {
+    width: 100%;
+    background: var(--deep);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--white); outline: none;
+    transition: border-color 0.2s;
+  }
+  .num-input:focus { border-color: var(--orange); }
+  .input-suffix-row { display: flex; align-items: center; gap: 10px; }
+  .input-suffix { font-size: 12px; color: var(--mid); white-space: nowrap; }
+
+  select.num-input { -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 36px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230D5580' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat; background-position: right 12px center; }
+
+  /* Replacement opportunity banner */
+  .hv-banner {
+    background: var(--orange-light);
+    color: var(--ink);
+    border-left: 5px solid var(--orange);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 14px 0 4px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    animation: pulseHV 0.4s ease;
+  }
+  .hv-banner.show { display: flex; }
+  @keyframes pulseHV { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+  .hv-banner .hv-icon { font-family:'Barlow Condensed',sans-serif; font-size: 28px; font-weight: 900; line-height: 1; }
+  .hv-banner .hv-text { font-family:'Barlow Condensed',sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; font-size: 17px; line-height: 1.05; }
+  .hv-banner .hv-text small { display:block; font-family:'Barlow',sans-serif; font-weight:500; font-size: 11px; letter-spacing: 0; text-transform: none; color: rgba(42,31,0,0.7); margin-top: 2px; }
+
+  .divider { border: none; border-top: 1px solid rgba(13,40,60,0.12); margin: 24px 0; }
+
+  /* Weights */
+  .weights-head { display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .weights-total {
+    font-family:'Barlow Condensed',sans-serif; font-size: 18px; font-weight: 900;
+  }
+  .weights-total.ok { color: var(--green); }
+  .weights-total.off { color: var(--orange); }
+  .weight-row { display:flex; align-items:center; gap:12px; margin-bottom: 13px; }
+  .weight-name { font-size: 11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color: var(--light); width: 92px; flex-shrink:0; }
+  .weight-slider { flex:1; }
+  .weight-val { font-family:'Barlow Condensed',sans-serif; font-size: 20px; font-weight:900; color: var(--white); width: 42px; text-align:right; }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--border); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--orange); cursor: pointer; border: 3px solid var(--navy);
+    box-shadow: 0 0 0 2px var(--orange);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--orange);
+    cursor: pointer; border: 3px solid var(--navy); box-shadow: 0 0 0 2px var(--orange);
+  }
+
+  .reset-w-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--mid);
+    padding: 5px 12px; border-radius: 4px; font-family:'Barlow',sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .reset-w-btn:hover { border-color: var(--orange); color: var(--white); }
+
+  /* ── BATTING ORDER ── */
+  .board-head { display:flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .board-context { font-size: 12px; color: var(--mid); }
+  .board-context b { color: var(--white); font-weight: 700; }
+
+  .tech-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 11px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    animation: fadeUp 0.3s ease backwards;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tech-card.rank-1 {
+    border: 2px solid var(--orange);
+    background: linear-gradient(135deg, #FFFFFF, rgba(255,209,168,0.38));
+    box-shadow: 0 6px 24px rgba(251,71,0,0.18);
+  }
+  .tech-card.unqualified {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+  .tech-rank {
+    font-family:'Barlow Condensed',sans-serif; font-size: 30px; font-weight: 900;
+    color: var(--mid); text-align:center; line-height: 1;
+  }
+  .tech-card.rank-1 .tech-rank { color: var(--orange); font-size: 38px; }
+
+  .tech-name { font-family:'Barlow Condensed',sans-serif; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1; display:flex; align-items:center; gap: 10px; flex-wrap: wrap; }
+  .send-tag {
+    font-family:'Barlow',sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+    background: var(--orange); color: var(--ink); padding: 3px 8px; border-radius: 3px; text-transform: uppercase;
+  }
+  .trade-tag {
+    font-family:'Barlow',sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    background: var(--steel); color: #fff; padding: 3px 8px; border-radius: 3px; text-transform: uppercase;
+  }
+  .tech-reason { font-size: 12px; color: var(--light); margin-top: 6px; }
+  .tech-chips { display:flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px; color: var(--mid);
+    background: var(--deep); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px;
+  }
+  .chip b { color: var(--white); font-weight: 700; }
+  .chip.warn { border-color: var(--orange); color: var(--orange-light); }
+
+  .tech-score-wrap { text-align: right; min-width: 92px; }
+  .tech-score {
+    font-family:'Barlow Condensed',sans-serif; font-size: 40px; font-weight: 900;
+    color: var(--white); line-height: 0.9;
+  }
+  .fit-label {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tech-card.rank-1 .fit-label { color: var(--steel); font-size: 29px; }
+  .fit-score { font-size: 10px; color: var(--mid); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .tech-card.rank-1 .tech-score { color: var(--orange); font-size: 48px; }
+  .tech-score small { font-size: 11px; color: var(--mid); display:block; font-family:'Barlow',sans-serif; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px;}
+  .score-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .score-bar i { display:block; height: 100%; background: var(--orange); border-radius: 2px; transition: width 0.4s ease; }
+
+  .empty-state { text-align:center; padding: 60px 20px; color: var(--mid); }
+  .empty-state .big { font-family:'Barlow Condensed',sans-serif; font-size: 26px; font-weight: 900; color: var(--light); text-transform: uppercase; margin-bottom: 8px; }
+  .empty-actions { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:18px; }
+  .model-note {
+    background: var(--off);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--steel);
+    border-radius: 4px;
+    color: var(--mid);
+    font-size: 11px;
+    line-height: 1.45;
+    margin: 16px 0 22px;
+    padding: 10px 12px;
+  }
+  .model-note b { color: var(--white); }
+  .qualification-note {
+    background: rgba(255,209,168,0.45);
+    border: 1px solid var(--orange);
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 12px;
+    margin: 0 0 16px;
+    padding: 10px 12px;
+  }
+  .score-details { margin-top: 10px; }
+  .score-details summary {
+    color: var(--steel);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .breakdown {
+    display:grid;
+    grid-template-columns: repeat(5, minmax(72px,1fr));
+    gap:6px;
+    margin-top:8px;
+  }
+  .breakdown-item {
+    background: var(--deep);
+    border:1px solid var(--border);
+    border-radius:4px;
+    color:var(--mid);
+    font-size:9px;
+    padding:6px;
+    text-transform:uppercase;
+  }
+  .breakdown-item b { color:var(--white); display:block; font-size:13px; margin-top:2px; }
+
+  /* ── ROSTER ── */
+  .roster-wrap { padding: 30px 40px; background: var(--deep); min-height: calc(100vh - 116px); }
+  .roster-toolbar { display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .roster-actions { display:flex; gap: 8px; flex-wrap: wrap; }
+  .brand-settings {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-top:4px solid var(--orange);
+    border-radius:6px;
+    display:grid;
+    grid-template-columns:minmax(200px,0.8fr) minmax(300px,1.7fr);
+    gap:24px;
+    margin-bottom:24px;
+    padding:18px 20px;
+  }
+  .brand-settings-copy h2 {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:19px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .brand-settings-copy p { color:var(--mid); font-size:11px; line-height:1.45; margin-top:4px; }
+  .brand-controls { display:grid; grid-template-columns:minmax(180px,1fr) auto; align-items:end; gap:14px; }
+  .brand-field label { color:var(--mid); display:block; font-size:10px; font-weight:700; letter-spacing:1px; margin-bottom:6px; text-transform:uppercase; }
+  .brand-input {
+    background:var(--deep);
+    border:1px solid var(--border);
+    border-radius:4px;
+    color:var(--white);
+    font:600 15px 'Barlow',sans-serif;
+    padding:9px 10px;
+    width:100%;
+  }
+  .logo-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .logo-status { color:var(--mid); font-size:10px; width:100%; }
+  .btn {
+    font-family:'Barlow Condensed',sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 9px 18px; border-radius: 4px; cursor: pointer;
+    border: 2px solid var(--border); background: var(--panel); color: var(--light); transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--orange); color: var(--white); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+  .btn.primary:hover { background: var(--orange-light); }
+  .btn.ghost { background: transparent; }
+
+  table.roster { width: 100%; border-collapse: collapse; }
+  table.roster th {
+    font-family:'Barlow Condensed',sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--mid); text-align: left; padding: 10px 10px; border-bottom: 2px solid var(--border);
+  }
+  table.roster td { padding: 8px 10px; border-bottom: 1px solid rgba(13,40,60,0.10); font-size: 13px; }
+  table.roster tr.off-today { opacity: 0.4; }
+  .ti { width: 100%; background: var(--deep); border: 1px solid var(--border); border-radius: 4px; color: var(--white); padding: 7px 9px; font-family:'Barlow',sans-serif; font-size: 13px; outline: none; }
+  .ti:focus { border-color: var(--orange); }
+  .ti.center { text-align: center; }
+  select.ti { -webkit-appearance:none; appearance:none; cursor:pointer; }
+  .row-name { font-family:'Barlow Condensed',sans-serif; font-weight: 700; font-size: 15px; }
+  .work-toggle { width: 22px; height: 22px; accent-color: var(--orange); cursor: pointer; }
+  .del-btn { background:transparent; border:none; color: var(--mid); cursor:pointer; font-size: 18px; line-height: 1; padding: 4px 8px; border-radius: 4px; }
+  .del-btn:hover { color: var(--red); background: rgba(251,71,0,0.10); }
+  .spec-cell { min-width: 220px; }
+  .spec-tags { display:flex; flex-wrap: wrap; gap: 4px; }
+  .spec-tag { font-size: 10px; padding: 2px 7px; border-radius: 3px; background: var(--steel); color: #fff; cursor: pointer; user-select:none; border: 1px solid transparent; }
+  .spec-tag.off { background: transparent; border: 1px solid var(--border); color: var(--mid); }
+
+  /* ── BOTTOM ── */
+  .bottom-bar {
+    background: var(--navy); border-top: 2px solid var(--border);
+    padding: 14px 40px; display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .bottom-quote { font-size: 13px; color: var(--mid); font-style: italic; }
+  .bottom-quote strong { color: var(--orange); font-style: normal; }
+  .save-note { font-size: 11px; color: var(--mid); }
+  .bottom-bar .bottom-quote, .bottom-bar .save-note { color:var(--border); }
+
+  @media (max-width: 980px) {
+    .dispatch-main { grid-template-columns: 1fr; }
+    .setup-panel { border-right: none; border-bottom: 1px solid rgba(13,40,60,0.12); }
+    .header, .setup-panel, .board-panel, .roster-wrap, .bottom-bar { padding-left: 20px; padding-right: 20px; }
+    .roster-wrap { overflow-x: auto; }
+    .brand-settings { grid-template-columns:1fr; gap:14px; }
+  }
+
+  /* ── ROSTER: grouped metric headers ── */
+  .roster-scroll { overflow-x: auto; }
+  table.roster th.grp {
+    text-align:center; color: var(--orange); border-bottom: 2px solid var(--orange);
+    font-size:11px; letter-spacing:2px;
+  }
+  table.roster th.sub { font-size:10px; color: var(--mid); letter-spacing:1px; }
+  .ti.tiny { padding:6px 6px; font-size:12px; }
+  .na-value { color:var(--border); display:block; font-weight:700; text-align:center; }
+  .age-note { font-size:11px; color: var(--mid); margin-top:9px; line-height:1.4; }
+  .age-note b { color: var(--white); font-weight:700; }
+  .pill.muted { opacity:0.35; pointer-events:none; }
+
+  button.spec-tag { font-family: inherit; appearance: none; }
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .header { align-items: stretch; }
+    .tabs { width: 100%; }
+    .tab { flex: 1; padding: 9px 10px; font-size: 14px; }
+    .setup-panel, .board-panel, .roster-wrap { padding-top: 22px; padding-bottom: 22px; }
+    .tech-card {
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 10px;
+      padding: 14px 12px;
+    }
+    .tech-score-wrap {
+      grid-column: 2;
+      min-width: 0;
+      text-align: left;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .tech-score, .tech-card.rank-1 .tech-score { font-size: 36px; }
+    .score-bar { margin-top: 0; }
+    .breakdown { grid-template-columns: repeat(2, minmax(90px,1fr)); }
+    .market-logo { width:72px; height:68px; }
+    .brand-controls { grid-template-columns:1fr; }
+  }
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <img class="market-logo" id="market-logo-display" alt="Market logo" hidden>
+    <div>
+      <div class="header-label" id="market-name-display">Your Market</div>
+      <h1>Right Tech <span>Right Call</span></h1>
+      <div class="header-sub">Field Dispatch Decision Tool · Rank qualified technicians using call fit, stable benchmarks, and your priorities.</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-dispatch" onclick="showScreen('dispatch')">Dispatch Board</button>
+    <button class="tab" id="tab-roster" onclick="showScreen('roster')">Roster</button>
+  </div>
+</div>
+
+<!-- ════════ DISPATCH SCREEN ════════ -->
+<div class="screen active" id="screen-dispatch">
+  <div class="dispatch-main">
+
+    <!-- SETUP -->
+    <div class="setup-panel">
+      <div class="panel-title">The Call</div>
+
+      <div class="field-group">
+        <label class="field-label">Trade</label>
+        <div class="pill-group" id="trade-pills">
+          <button type="button" class="pill active" data-trade="HVAC" aria-pressed="true" onclick="setTrade(this)">HVAC</button>
+          <button type="button" class="pill" data-trade="Plumbing" aria-pressed="false" onclick="setTrade(this)">Plumbing</button>
+          <button type="button" class="pill" data-trade="Electrical" aria-pressed="false" onclick="setTrade(this)">Electrical</button>
+          <button type="button" class="pill" data-trade="Drains" aria-pressed="false" onclick="setTrade(this)">Drains</button>
+          <button type="button" class="pill" data-trade="Comfort Advisor" aria-pressed="false" onclick="setTrade(this)">Comfort Advisor</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="calltype-group">
+        <label class="field-label">Call Type</label>
+        <div class="field-desc" id="calltype-desc">Picks which of the tech's numbers count, and sets the weights.</div>
+        <div class="pill-group" id="calltype-pills">
+          <button type="button" class="pill active" data-type="demand" aria-pressed="true" onclick="setCallType(this)">Demand</button>
+          <button type="button" class="pill" data-type="sales" aria-pressed="false" onclick="setCallType(this)">Sales</button>
+          <button type="button" class="pill" data-type="maintenance" aria-pressed="false" onclick="setCallType(this)">Maintenance</button>
+          <button type="button" class="pill" data-type="warranty" aria-pressed="false" onclick="setCallType(this)">Warranty / Callback</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="age-group">
+        <label class="field-label">System Age</label>
+        <div class="pill-group" id="age-pills">
+          <button type="button" class="pill" data-age="new" aria-pressed="false" onclick="setAge(this)">0–5 yrs</button>
+          <button type="button" class="pill" data-age="aging" aria-pressed="false" onclick="setAge(this)">6–9 yrs</button>
+          <button type="button" class="pill active" data-age="opp" aria-pressed="true" onclick="setAge(this)">10+ yrs</button>
+        </div>
+        <div class="age-note" id="age-note"></div>
+        <div class="hv-banner" id="hv-banner">
+          <div class="hv-icon">$</div>
+          <div class="hv-text">Replacement Opportunity</div>
+        </div>
+      </div>
+
+      <div class="field-group" id="equipment-group">
+        <label class="field-label" for="equipment">Equipment</label>
+        <div class="field-desc">The equipment this call is about.</div>
+        <select class="num-input" id="equipment" onchange="render()"></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="zone">Call Zone <span style="color:var(--mid);font-weight:500;text-transform:none;letter-spacing:0;">(tiebreaker only)</span></label>
+        <select class="num-input" id="zone" onchange="render()">
+          <option value="">— Any —</option>
+          <option>North</option><option>South</option><option>East</option><option>West</option><option>Central</option>
+        </select>
+      </div>
+
+      <div class="model-note" id="model-note"></div>
+
+      <hr class="divider">
+
+      <div class="weights-head">
+        <div class="panel-title" style="margin:0;">Match Weights</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="weights-total ok" id="weights-total">100</span>
+          <button class="reset-w-btn" onclick="loadComputedPreset()">Reset to preset</button>
+        </div>
+      </div>
+      <div id="weights"></div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-panel">
+      <div class="board-head">
+        <div class="panel-title" style="margin:0;">Recommended Order</div>
+        <div class="board-context" id="board-context"></div>
+      </div>
+      <div id="batting-order"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ ROSTER SCREEN ════════ -->
+<div class="screen" id="screen-roster">
+  <div class="roster-wrap">
+    <div class="roster-toolbar">
+      <div>
+        <div class="panel-title" style="margin:0 0 4px;">This Week's Roster</div>
+        <div class="board-context">Use real performance data, mark availability, and select only equipment each technician is qualified to service.</div>
+      </div>
+      <div class="roster-actions">
+        <button class="btn primary" onclick="addTech()">+ Add Tech</button>
+        <button class="btn" onclick="exportRoster()">Export</button>
+        <button class="btn" onclick="document.getElementById('import-file').click()">Import</button>
+        <button class="btn ghost" onclick="loadSample()">Try Demo Data</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importRoster(event)">
+      </div>
+    </div>
+
+    <section class="brand-settings" aria-labelledby="brand-settings-title">
+      <div class="brand-settings-copy">
+        <h2 id="brand-settings-title">Market Branding</h2>
+        <p>Add the market name and logo shown in the header. Branding stays in this browser and is included when you export the roster.</p>
+      </div>
+      <div class="brand-controls">
+        <div class="brand-field">
+          <label for="market-name-input">Market name</label>
+          <input class="brand-input" id="market-name-input" maxlength="60" placeholder="Example: Phoenix Market" oninput="setMarketName(this.value)">
+        </div>
+        <div class="logo-controls">
+          <button class="btn" type="button" onclick="document.getElementById('logo-file').click()">Choose Logo</button>
+          <button class="btn ghost" type="button" id="remove-logo-btn" onclick="removeLogo()" hidden>Remove</button>
+          <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadLogo(event)">
+          <span class="logo-status" id="logo-status">PNG, JPG, or WebP · 1 MB maximum</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="roster-scroll">
+    <table class="roster">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width:42px;">Today</th>
+          <th rowspan="2">Name</th>
+          <th rowspan="2" style="width:145px;">Trade / Role</th>
+          <th rowspan="2" style="width:56px;">Skill</th>
+          <th rowspan="2" style="width:56px;">Att.</th>
+          <th rowspan="2" style="width:90px;">Zone</th>
+          <th class="grp" colspan="2">Demand</th>
+          <th class="grp" colspan="2">Maintenance</th>
+          <th class="grp" colspan="2">Sales</th>
+          <th rowspan="2">Equipment Specialties</th>
+          <th rowspan="2" style="width:34px;"></th>
+        </tr>
+        <tr>
+          <th class="sub" style="width:62px;">Close %</th>
+          <th class="sub" style="width:78px;">Tkt $</th>
+          <th class="sub" style="width:62px;">Close %</th>
+          <th class="sub" style="width:78px;">Tkt $</th>
+          <th class="sub" style="width:62px;">Close %</th>
+          <th class="sub" style="width:78px;">Tkt $</th>
+        </tr>
+      </thead>
+      <tbody id="roster-body"></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-quote">
+    "The right tech on the right call isn't luck. <strong>It's a decision.</strong>"
+  </div>
+  <div class="save-note" id="save-note">Private to this browser · Export for backup · No team sync</div>
+</div>
+
+<script>
+/* ══════════════ DATA ══════════════ */
+const TRADES = ['HVAC','Plumbing','Electrical','Drains','Comfort Advisor'];
+const EQUIPMENT = {
+  HVAC:       ['Any', 'AC', 'Furnace', 'Heat Pump', 'Boiler', 'Mini-Split', 'Ductwork'],
+  Plumbing:   ['Any', 'Water Heater', 'Tankless', 'Repipe', 'Sewer', 'Fixtures', 'Sump Pump'],
+  Electrical: ['Any', 'Panel', 'Rewire', 'EV Charger', 'Generator', 'Lighting', 'Troubleshoot'],
+  Drains:     ['Any', 'Mainline', 'Branchline', 'Sewer', 'Sump Pump', 'Camera Inspection', 'Fixture Clog'],
+  'Comfort Advisor': ['Any']
+};
+const ALL_SPECIALTIES = {
+  HVAC:       ['AC','Furnace','Heat Pump','Boiler','Mini-Split','Ductwork'],
+  Plumbing:   ['Water Heater','Tankless','Repipe','Sewer','Fixtures','Sump Pump'],
+  Electrical: ['Panel','Rewire','EV Charger','Generator','Lighting','Troubleshoot'],
+  Drains:     ['Mainline','Branchline','Sewer','Sump Pump','Camera Inspection','Fixture Clog'],
+  'Comfort Advisor': []
+};
+
+/* base weights per call type */
+const PRESETS = {
+  demand:      { closing:18, ticket:15, skill:32, specialty:25, attitude:10 },
+  maintenance: { closing:12, ticket:10, skill:35, specialty:28, attitude:15 }
+};
+const SALES_W    = { closing:35, ticket:30, skill:15, specialty:15, attitude:5 };  /* sales = full opportunity */
+const ADVISOR_W  = { closing:55, ticket:45, skill:0, specialty:0, attitude:0 };     /* advisors = sales results only */
+const WARRANTY_W = { closing:0,  ticket:0,  skill:50, specialty:32, attitude:18 }; /* callback = reliability */
+const OPP_TARGET = { closing:35, ticket:30, skill:15, specialty:15, attitude:5 };  /* age pulls demand/maint toward this */
+const AGE_BLEND  = { new:0, aging:0.45, opp:1.0 };
+const AGE_LABEL  = { new:'0–5 yrs', aging:'6–9 yrs', opp:'10+ yrs' };
+const TYPE_LABEL = { demand:'Demand', sales:'Sales', maintenance:'Maintenance', warranty:'Warranty / Callback' };
+const BENCHMARKS = {
+  HVAC: {
+    demand:{close:40,ticket:2000}, maintenance:{close:45,ticket:750}, sales:{close:45,ticket:7500}
+  },
+  Plumbing: {
+    demand:{close:40,ticket:1400}, maintenance:{close:42,ticket:650}, sales:{close:45,ticket:5500}
+  },
+  Electrical: {
+    demand:{close:40,ticket:1500}, maintenance:{close:42,ticket:650}, sales:{close:45,ticket:6000}
+  },
+  Drains: {
+    demand:{close:40,ticket:850}, maintenance:{close:40,ticket:450}, sales:{close:42,ticket:2500}
+  },
+  'Comfort Advisor': {
+    sales:{close:45,ticket:10000}
+  }
+};
+
+const WEIGHT_KEYS = [
+  ['closing','Close Rate'],
+  ['ticket','Avg Ticket'],
+  ['skill','Skill'],
+  ['specialty','Specialty'],
+  ['attitude','Attitude']
+];
+
+let roster = [];
+let currentTrade = 'HVAC';
+let currentType = 'demand';
+let currentAge = 'opp';
+let weights = {...PRESETS.demand};
+let nextId = 1;
+let marketName = '';
+let marketLogo = '';
+
+const STORE_KEY = 'rtrc_roster_v4';
+const BRAND_KEY = 'rtrc_branding_v1';
+
+/* ══════════════ PERSISTENCE ══════════════ */
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({roster, nextId})); }
+  catch(e) { document.getElementById('save-note').textContent = 'Session only — saving is blocked here. Use Export to keep it.'; }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const d = normalizeRosterData(JSON.parse(raw));
+      roster = d.roster;
+      nextId = d.nextId;
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function normalizeBranding(data) {
+  const name = typeof data?.marketName === 'string' ? data.marketName.trim().slice(0,60) : '';
+  const logo = typeof data?.marketLogo === 'string' &&
+    /^data:image\/(?:png|jpeg|webp);base64,/.test(data.marketLogo) &&
+    data.marketLogo.length <= 1500000 ? data.marketLogo : '';
+  return {marketName:name, marketLogo:logo};
+}
+function saveBranding() {
+  try {
+    localStorage.setItem(BRAND_KEY, JSON.stringify({marketName,marketLogo}));
+    return true;
+  } catch(e) {
+    document.getElementById('save-note').textContent = 'Branding could not be saved. Try a smaller logo.';
+    return false;
+  }
+}
+function loadBranding() {
+  try {
+    const raw = localStorage.getItem(BRAND_KEY);
+    if (raw) {
+      const brand = normalizeBranding(JSON.parse(raw));
+      marketName = brand.marketName;
+      marketLogo = brand.marketLogo;
+    }
+  } catch(e) {}
+}
+function updateBranding() {
+  const displayName = marketName || 'Your Market';
+  document.getElementById('market-name-display').textContent = displayName;
+  document.title = marketName ? `${marketName} — Right Tech Right Call` : 'Right Tech Right Call — Dispatch Matrix';
+  document.getElementById('market-name-input').value = marketName;
+  const logo = document.getElementById('market-logo-display');
+  const remove = document.getElementById('remove-logo-btn');
+  const status = document.getElementById('logo-status');
+  if (marketLogo) {
+    logo.src = marketLogo;
+    logo.alt = `${displayName} logo`;
+    logo.hidden = false;
+    remove.hidden = false;
+    status.textContent = 'Logo saved in this browser.';
+  } else {
+    logo.removeAttribute('src');
+    logo.hidden = true;
+    remove.hidden = true;
+    status.textContent = 'PNG, JPG, or WebP · 1 MB maximum';
+  }
+}
+function setMarketName(value) {
+  marketName = String(value || '').trimStart().slice(0,60);
+  saveBranding();
+  updateBranding();
+}
+function uploadLogo(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+    alert('Please choose a PNG, JPG, or WebP logo.');
+    return;
+  }
+  if (file.size > 1024 * 1024) {
+    alert('That logo is larger than 1 MB. Please use a smaller image.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const previousLogo = marketLogo;
+    marketLogo = String(reader.result || '');
+    if (!saveBranding()) marketLogo = previousLogo;
+    updateBranding();
+  };
+  reader.onerror = () => alert('The logo could not be read.');
+  reader.readAsDataURL(file);
+}
+function removeLogo() {
+  marketLogo = '';
+  saveBranding();
+  updateBranding();
+}
+
+function normalizeRosterData(data) {
+  if (!data || !Array.isArray(data.roster)) throw new Error('Roster data is missing.');
+  const usedIds = new Set();
+  let generatedId = 1;
+  const zones = ['North','South','East','West','Central'];
+  const cleaned = data.roster.map(raw => {
+    if (!raw || typeof raw !== 'object') throw new Error('A technician entry is invalid.');
+    while (usedIds.has(generatedId)) generatedId++;
+    let id = Number.isInteger(raw.id) && raw.id > 0 && !usedIds.has(raw.id) ? raw.id : generatedId;
+    usedIds.add(id);
+    generatedId = Math.max(generatedId, id + 1);
+    const trade = TRADES.includes(raw.trade) ? raw.trade : 'HVAC';
+    const specialties = Array.isArray(raw.specialties)
+      ? [...new Set(raw.specialties.filter(s => ALL_SPECIALTIES[trade].includes(s)))]
+      : [];
+    return {
+      id,
+      name: String(raw.name == null ? 'New Tech' : raw.name).slice(0, 100),
+      trade,
+      skill: clampInt(raw.skill, 1, 5),
+      attitude: clampInt(raw.attitude, 1, 5),
+      zone: zones.includes(raw.zone) ? raw.zone : 'Central',
+      specialties,
+      dClose: clampInt(raw.dClose, 0, 100),
+      dTicket: clampInt(raw.dTicket, 0, 999999),
+      mClose: clampInt(raw.mClose, 0, 100),
+      mTicket: clampInt(raw.mTicket, 0, 999999),
+      sClose: clampInt(raw.sClose, 0, 100),
+      sTicket: clampInt(raw.sTicket, 0, 999999),
+      working: raw.working !== false
+    };
+  });
+  const maxId = cleaned.reduce((max, tech) => Math.max(max, tech.id), 0);
+  const requestedNextId = Number.isInteger(data.nextId) ? data.nextId : 0;
+  return { roster: cleaned, nextId: Math.max(1, maxId + 1, requestedNextId) };
+}
+
+/* ══════════════ SAMPLE DATA ══════════════ */
+/* d=demand, m=maintenance, s=sales : Close% / Ticket$ */
+function sampleRoster() {
+  return [
+    {id:1, name:'Marcus Hill',   trade:'HVAC', skill:5, attitude:5, zone:'North',   specialties:['Heat Pump','AC','Furnace'],
+      dClose:55,dTicket:2800, mClose:60,mTicket:900, sClose:68,sTicket:11000, working:true},
+    {id:2, name:'Dee Ramirez',   trade:'HVAC', skill:4, attitude:5, zone:'Central', specialties:['Boiler','Furnace'],
+      dClose:38,dTicket:1900, mClose:66,mTicket:1200, sClose:50,sTicket:7000, working:true},
+    {id:3, name:'Tyler Boone',   trade:'HVAC', skill:3, attitude:4, zone:'South',   specialties:['AC','Mini-Split'],
+      dClose:44,dTicket:1700, mClose:30,mTicket:500, sClose:28,sTicket:4500, working:true},
+    {id:4, name:'Sam Whitfield', trade:'HVAC', skill:2, attitude:3, zone:'North',   specialties:['AC'],
+      dClose:22,dTicket:1100, mClose:18,mTicket:300, sClose:15,sTicket:3000, working:true},
+    {id:5, name:'Priya Nadeau',  trade:'Plumbing', skill:5, attitude:4, zone:'West', specialties:['Water Heater','Repipe','Tankless'],
+      dClose:48,dTicket:1600, mClose:52,mTicket:800, sClose:58,sTicket:6000, working:true},
+    {id:6, name:'Carl Jensen',   trade:'Plumbing', skill:3, attitude:5, zone:'East', specialties:['Sewer','Fixtures','Sump Pump'],
+      dClose:30,dTicket:1200, mClose:40,mTicket:600, sClose:25,sTicket:3500, working:true},
+    {id:7, name:'Andre Cole',    trade:'Electrical', skill:5, attitude:4, zone:'Central', specialties:['Panel','Generator','Rewire'],
+      dClose:45,dTicket:1800, mClose:40,mTicket:700, sClose:55,sTicket:7500, working:true},
+    {id:8, name:'Jess Tran',     trade:'Electrical', skill:3, attitude:5, zone:'South', specialties:['Lighting','Troubleshoot','EV Charger'],
+      dClose:35,dTicket:1300, mClose:44,mTicket:600, sClose:30,sTicket:4000, working:true},
+    {id:9, name:'Luis Ortega',   trade:'Drains', skill:4, attitude:5, zone:'West', specialties:['Mainline','Branchline','Camera Inspection'],
+      dClose:42,dTicket:900, mClose:38,mTicket:500, sClose:40,sTicket:2600, working:true},
+    {id:10,name:'Bree Hammond',  trade:'Drains', skill:2, attitude:4, zone:'East', specialties:['Fixture Clog','Branchline'],
+      dClose:25,dTicket:600, mClose:20,mTicket:300, sClose:18,sTicket:1500, working:true},
+    {id:11,name:'Jordan Ellis', trade:'Comfort Advisor', skill:3, attitude:4, zone:'North', specialties:[],
+      dClose:0,dTicket:0, mClose:0,mTicket:0, sClose:52,sTicket:12400, working:true},
+    {id:12,name:'Taylor Brooks', trade:'Comfort Advisor', skill:3, attitude:4, zone:'South', specialties:[],
+      dClose:0,dTicket:0, mClose:0,mTicket:0, sClose:43,sTicket:10800, working:true}
+  ];
+}
+function loadSample() {
+  if (roster.length && !confirm('Replace the current roster with the sample crew?')) return;
+  roster = sampleRoster(); nextId = 13; save(); renderRoster(); render();
+}
+
+/* ══════════════ SCREENS ══════════════ */
+function showScreen(s) {
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+s).classList.add('active');
+  if (s==='dispatch') render();
+}
+
+/* ══════════════ SETUP CONTROLS ══════════════ */
+function setTrade(el) {
+  document.querySelectorAll('#trade-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+  currentTrade = el.dataset.trade;
+  syncTradeRules();
+  populateEquipment();
+  updateAgeState();
+  loadComputedPreset();
+}
+function syncTradeRules() {
+  const advisor = currentTrade==='Comfort Advisor';
+  if (advisor) currentType='sales';
+  document.getElementById('age-group').hidden = advisor;
+  document.getElementById('equipment-group').hidden = advisor;
+  document.getElementById('calltype-desc').textContent = advisor
+    ? 'Comfort Advisors are ranked on sales close rate and average ticket only.'
+    : "Picks which of the tech's numbers count, and sets the weights.";
+  document.querySelectorAll('#calltype-pills .pill').forEach(p=>{
+    const blocked = advisor && p.dataset.type!=='sales';
+    p.disabled = blocked;
+    p.classList.toggle('muted', blocked);
+    const active = p.dataset.type===currentType;
+    p.classList.toggle('active', active);
+    p.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function populateEquipment() {
+  const sel = document.getElementById('equipment');
+  sel.innerHTML = '';
+  EQUIPMENT[currentTrade].forEach(e=>{
+    const o = document.createElement('option'); o.value = e; o.textContent = e; sel.appendChild(o);
+  });
+}
+function setCallType(el) {
+  if (currentTrade==='Comfort Advisor' && el.dataset.type!=='sales') return;
+  document.querySelectorAll('#calltype-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+  currentType = el.dataset.type;
+  updateAgeState();
+  loadComputedPreset();
+}
+function setAge(el) {
+  document.querySelectorAll('#age-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed','true');
+  currentAge = el.dataset.age;
+  loadComputedPreset();
+}
+/* gray out age when it doesn't drive the math, and set the note */
+function updateAgeState() {
+  const muted = (currentType==='sales' || currentType==='warranty');
+  document.querySelectorAll('#age-pills .pill').forEach(p=>{ p.classList.toggle('muted', muted); p.disabled = muted; });
+  const note = document.getElementById('age-note');
+  if (currentType==='sales')      note.innerHTML = 'Sales is already the opportunity. Age does not change the math here.';
+  else if (currentType==='warranty') note.innerHTML = 'A callback is a fix. Age and closing do not apply.';
+  else note.innerHTML = 'Older systems pull the weights toward your closers. <b>10+ pulls hardest.</b>';
+}
+function computePreset() {
+  if (currentTrade==='Comfort Advisor') return {...ADVISOR_W};
+  if (currentType==='sales')    return {...SALES_W};
+  if (currentType==='warranty') return {...WARRANTY_W};
+  const base = PRESETS[currentType];
+  const f = AGE_BLEND[currentAge];
+  let w = {}; let sum = 0;
+  WEIGHT_KEYS.forEach(([k])=>{ w[k] = Math.round(base[k]*(1-f) + OPP_TARGET[k]*f); sum += w[k]; });
+  const diff = 100 - sum;
+  if (diff !== 0) { let big=WEIGHT_KEYS[0][0]; WEIGHT_KEYS.forEach(([k])=>{ if(w[k]>w[big])big=k; }); w[big]+=diff; }
+  return w;
+}
+function loadComputedPreset() { weights = computePreset(); renderWeights(); render(); }
+
+/* ══════════════ WEIGHTS UI ══════════════ */
+function renderWeights() {
+  const c = document.getElementById('weights');
+  c.innerHTML = '';
+  const visibleKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
+  visibleKeys.forEach(([key,label])=>{
+    const row = document.createElement('div'); row.className='weight-row';
+    row.innerHTML = `
+      <span class="weight-name">${label}</span>
+      <input type="range" class="weight-slider" min="0" max="60" value="${weights[key]}" data-key="${key}" aria-label="${label} weight" oninput="onWeight(this)">
+      <span class="weight-val" id="wv-${key}">${weights[key]}</span>`;
+    c.appendChild(row);
+  });
+  updateWeightTotal();
+}
+function onWeight(el) {
+  weights[el.dataset.key] = parseInt(el.value);
+  document.getElementById('wv-'+el.dataset.key).textContent = el.value;
+  updateWeightTotal(); render();
+}
+function updateWeightTotal() {
+  const total = WEIGHT_KEYS.reduce((s,[k])=>s+weights[k],0);
+  const el = document.getElementById('weights-total');
+  el.textContent = total;
+  el.className = 'weights-total ' + (total===100 ? 'ok' : 'off');
+}
+
+/* ══════════════ METRICS BY CALL TYPE ══════════════ */
+function metricsFor(tech) {
+  if (currentType==='demand')      return {close:tech.dClose, ticket:tech.dTicket};
+  if (currentType==='maintenance') return {close:tech.mClose, ticket:tech.mTicket};
+  if (currentType==='sales')       return {close:tech.sClose, ticket:tech.sTicket};
+  return {close:0, ticket:0}; // warranty
+}
+
+/* ══════════════ SCORING ══════════════ */
+function benchmarkFor() {
+  return currentType==='warranty' ? {close:0,ticket:0} : BENCHMARKS[currentTrade][currentType];
+}
+function benchmarkScore(value, target) {
+  return target > 0 ? Math.min(100, (value / target) * 80) : 0;
+}
+function qualificationFor(tech, equipment) {
+  if (currentTrade==='Comfort Advisor') return [];
+  const reasons = [];
+  if (equipment && equipment!=='Any' && !tech.specialties.includes(equipment))
+    reasons.push(`not qualified for ${equipment}`);
+  const opportunity = currentType==='sales' ||
+    (currentType!=='warranty' && currentAge==='opp');
+  if (opportunity && tech.skill < 3) reasons.push('below opportunity skill minimum');
+  if (currentType==='warranty' && tech.skill < 3) reasons.push('below callback skill minimum');
+  return reasons;
+}
+function fitLabel(score) {
+  if (score >= 85) return 'Best fit';
+  if (score >= 70) return 'Strong fit';
+  if (score >= 55) return 'Good fit';
+  return 'Backup';
+}
+function scoreTech(tech, ctx) {
+  const totalW = WEIGHT_KEYS.reduce((s,[k])=>s+weights[k],0) || 1;
+  const m = metricsFor(tech);
+  const closingScore = benchmarkScore(m.close, ctx.benchmark.close);
+  const ticketScore  = benchmarkScore(m.ticket, ctx.benchmark.ticket);
+  const skillScore   = (tech.skill/5)*100;
+  const specialtyScore = (ctx.equipment==='Any' || !ctx.equipment) ? 80 : 100;
+  const attitudeScore = (tech.attitude/5)*100;
+
+  const components = {
+    closing: closingScore, ticket: ticketScore, skill: skillScore,
+    specialty: specialtyScore, attitude: attitudeScore
+  };
+  const contributions = {};
+  WEIGHT_KEYS.forEach(([key]) => {
+    contributions[key] = components[key] * weights[key] / totalW;
+  });
+  const score = WEIGHT_KEYS.reduce((sum,[key])=>sum+contributions[key],0);
+  return {score, m, components, contributions};
+}
+
+function reasonFor(tech, sc, ctx) {
+  const bits = [];
+  const m = sc.m;
+  if (ctx.equipment && ctx.equipment!=='Any' && tech.specialties.includes(ctx.equipment))
+    bits.push(`${ctx.equipment} specialist`);
+  if (currentType==='warranty') {
+    if (tech.skill===5) bits.push('skill 5');
+    if (tech.attitude>=4) bits.push('reliable hands');
+  } else {
+    if (m.close>=ctx.benchmark.close) bits.push(`above ${currentType} close benchmark`);
+    if (m.ticket>=ctx.benchmark.ticket) bits.push(`above ${currentType} ticket benchmark`);
+    if (tech.skill===5 && currentTrade!=='Comfort Advisor') bits.push('skill 5');
+  }
+  if (!bits.length) bits.push(currentTrade==='Comfort Advisor' ? 'sales performance fit' : 'solid all-around fit');
+  let txt = bits.slice(0,3).join(', ');
+  return txt.charAt(0).toUpperCase()+txt.slice(1)+'.';
+}
+
+/* ══════════════ OPPORTUNITY BANNER ══════════════ */
+function updateBanner() {
+  const banner = document.getElementById('hv-banner');
+  const isReplacementOpportunity =
+    currentType !== 'warranty' && (currentType === 'sales' || currentAge === 'opp');
+  banner.classList.toggle('show', isReplacementOpportunity);
+}
+
+/* ══════════════ RENDER BOARD ══════════════ */
+function render() {
+  updateBanner();
+  const equip = document.getElementById('equipment').value;
+  const callZone = document.getElementById('zone').value;
+
+  const working = roster.filter(t=>t.working && t.trade===currentTrade);
+  const ctx = { equipment: equip, benchmark: benchmarkFor() };
+  const qualified = [];
+  const blocked = [];
+  working.forEach(tech => {
+    const reasons = qualificationFor(tech, equip);
+    if (reasons.length) blocked.push({tech,reasons});
+    else qualified.push(tech);
+  });
+
+  const modelNote = document.getElementById('model-note');
+  if (currentTrade==='Comfort Advisor') {
+    modelNote.innerHTML = `<b>Sales-only ranking:</b> ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} average ticket. No skill, attitude, age, or equipment factors are used.`;
+  } else if (currentType==='warranty') {
+    modelNote.innerHTML = '<b>Qualification first.</b> Callback rankings use skill, equipment qualification, and attitude. Sales metrics are ignored.';
+  } else {
+    modelNote.innerHTML = `<b>Stable benchmark:</b> ${currentTrade} ${TYPE_LABEL[currentType].toLowerCase()} · ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} ticket. Meeting benchmark earns 80/100 for that factor.`;
+  }
+
+  const ageBit = (currentType==='sales'||currentType==='warranty') ? '' : ` · ${AGE_LABEL[currentAge]}`;
+  const equipmentBit = currentTrade==='Comfort Advisor' ? '' : ` · ${equip}`;
+  document.getElementById('board-context').innerHTML =
+    `<b>${currentTrade}</b> · ${TYPE_LABEL[currentType]}${ageBit}${equipmentBit} · ${qualified.length} available`;
+
+  const board = document.getElementById('batting-order');
+  if (!roster.length) {
+    board.innerHTML = `<div class="empty-state"><div class="big">Build your roster</div>
+      <div>Add your real crew or load clearly labeled demo data to explore the tool.</div>
+      <div class="empty-actions">
+        <button class="btn primary" onclick="showScreen('roster');addTech()">Add first technician</button>
+        <button class="btn" onclick="loadSample()">Try demo data</button>
+      </div></div>`;
+    return;
+  }
+  if (!working.length) {
+    const roleName = currentTrade==='Comfort Advisor' ? 'comfort advisors' : `${currentTrade} techs`;
+    board.innerHTML = `<div class="empty-state"><div class="big">No ${roleName} working</div>
+      <div>Head to the Roster tab, add your crew, and check who's in today.</div></div>`;
+    return;
+  }
+  if (!qualified.length) {
+    board.innerHTML = `<div class="empty-state"><div class="big">No qualified match</div>
+      <div>${blocked.length} working tech${blocked.length!==1?'s are':' is'} excluded by equipment qualification or the minimum skill rule.</div>
+      <div class="empty-actions"><button class="btn" onclick="showScreen('roster')">Review roster</button></div></div>`;
+    return;
+  }
+
+  let ranked = qualified
+    .map(t=>{
+      const scored = scoreTech(t, ctx);
+      const zoneBoost = callZone && t.zone===callZone ? 2 : 0;
+      return {tech:t, ...scored, zoneBoost, rankScore:scored.score+zoneBoost};
+    })
+    .sort((a,b)=> b.rankScore - a.rankScore);
+
+  const blockedNote = blocked.length
+    ? `<div class="qualification-note"><b>${blocked.length} working tech${blocked.length!==1?'s':''} excluded:</b> ${blocked.map(x=>`${escapeHtml(x.tech.name)} (${escapeHtml(x.reasons.join(', '))})`).join('; ')}.</div>`
+    : '';
+  board.innerHTML = blockedNote + ranked.map((r,i)=>{
+    const t = r.tech;
+    const rank = i+1;
+    const reason = reasonFor(t, r, ctx);
+    const specMatch = equip!=='Any' && equip && t.specialties.includes(equip);
+    const breakdownKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
+    const breakdown = breakdownKeys.map(([key,label]) =>
+      `<span class="breakdown-item">${label}<b>${r.contributions[key].toFixed(1)} pts</b></span>`
+    ).join('');
+    let metricChips;
+    if (currentType==='warranty') {
+      metricChips = `<span class="chip">Skill <b>${t.skill}/5</b></span><span class="chip">Attitude <b>${t.attitude}/5</b></span>`;
+    } else {
+      metricChips = `<span class="chip">${TYPE_LABEL[currentType]} close <b>${r.m.close}%</b></span>`+
+                    `<span class="chip">Tkt <b>$${r.m.ticket.toLocaleString()}</b></span>`+
+                    (currentTrade==='Comfort Advisor' ? '' : `<span class="chip">Skill <b>${t.skill}/5</b></span>`);
+    }
+    return `
+    <div class="tech-card ${rank===1?'rank-1':''}" style="animation-delay:${i*0.04}s">
+      <div class="tech-rank">${rank}</div>
+      <div>
+        <div class="tech-name">${escapeHtml(t.name)}
+          ${rank===1?`<span class="send-tag">Send This ${currentTrade==='Comfort Advisor'?'Advisor':'Tech'}</span>`:''}
+          <span class="trade-tag">${t.trade}</span>
+        </div>
+        <div class="tech-reason">${reason}${r.zoneBoost?' <span style="color:var(--steel)">· zone preference +2</span>':''}</div>
+        <div class="tech-chips">
+          ${metricChips}
+          ${specMatch?`<span class="chip"><b>${equip}</b> ✓</span>`:''}
+        </div>
+        <details class="score-details">
+          <summary>Why this ranking</summary>
+          <div class="breakdown">${breakdown}</div>
+        </details>
+      </div>
+      <div class="tech-score-wrap">
+        <div><div class="fit-label">${fitLabel(r.score)}</div><div class="fit-score">${Math.round(r.score)} / 100 calibrated score</div></div>
+        <div class="score-bar"><i style="width:${Math.min(100,r.score)}%"></i></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════ ROSTER UI ══════════════ */
+function renderRoster() {
+  const body = document.getElementById('roster-body');
+  if (!roster.length) {
+    body.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:40px;color:var(--mid)">
+      No techs yet. Hit <b style="color:var(--white)">+ Add Tech</b> or <b style="color:var(--white)">Load Sample</b> to see it work.</td></tr>`;
+    return;
+  }
+  body.innerHTML = roster.map(t=>{
+    const isAdvisor = t.trade==='Comfort Advisor';
+    const specs = ALL_SPECIALTIES[t.trade].map(s=>{
+      const on = t.specialties.includes(s);
+      return `<button type="button" class="spec-tag ${on?'':'off'}" aria-pressed="${on}" onclick="toggleSpec(${t.id}, this.dataset.s)" data-s="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
+    }).join('');
+    const num = (field,val,max,label,enabled=true)=> enabled
+      ? `<input class="ti center tiny" type="number" min="0" max="${max}" value="${val}" aria-label="${label} for ${escapeHtml(t.name)}" onchange="setField(${t.id},'${field}',clampInt(this.value,0,${max}))">`
+      : '<span class="na-value" aria-label="Not applicable">—</span>';
+    return `
+    <tr class="${t.working?'':'off-today'}">
+      <td style="text-align:center"><input type="checkbox" class="work-toggle" aria-label="${escapeHtml(t.name)} is working today" ${t.working?'checked':''} onchange="setField(${t.id},'working',this.checked)"></td>
+      <td><input class="ti row-name" aria-label="Team member name" value="${escapeHtml(t.name)}" onchange="setField(${t.id},'name',this.value)"></td>
+      <td><select class="ti" aria-label="Trade for ${escapeHtml(t.name)}" onchange="setTradeField(${t.id},this.value)">
+        ${TRADES.map(tr=>`<option ${t.trade===tr?'selected':''}>${tr}</option>`).join('')}
+      </select></td>
+      <td>${num('skill',t.skill,5,'Skill',!isAdvisor)}</td>
+      <td>${num('attitude',t.attitude,5,'Attitude',!isAdvisor)}</td>
+      <td><select class="ti" aria-label="Zone for ${escapeHtml(t.name)}" onchange="setField(${t.id},'zone',this.value)">
+        ${['North','South','East','West','Central'].map(z=>`<option ${t.zone===z?'selected':''}>${z}</option>`).join('')}
+      </select></td>
+      <td>${num('dClose',t.dClose,100,'Demand close rate',!isAdvisor)}</td>
+      <td>${num('dTicket',t.dTicket,999999,'Demand ticket',!isAdvisor)}</td>
+      <td>${num('mClose',t.mClose,100,'Maintenance close rate',!isAdvisor)}</td>
+      <td>${num('mTicket',t.mTicket,999999,'Maintenance ticket',!isAdvisor)}</td>
+      <td>${num('sClose',t.sClose,100,'Sales close rate')}</td>
+      <td>${num('sTicket',t.sTicket,999999,'Sales ticket')}</td>
+      <td class="spec-cell"><div class="spec-tags">${isAdvisor?'<span class="na-value">Sales only</span>':specs}</div></td>
+      <td><button class="del-btn" onclick="delTech(${t.id})" title="Remove">×</button></td>
+    </tr>`;
+  }).join('');
+}
+function escapeHtml(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function clampInt(v,min,max){v=parseInt(v)||0;return Math.max(min,Math.min(max,v));}
+
+function setField(id,field,val){
+  const t=roster.find(x=>x.id===id);
+  if(t){ if(field==='skill'||field==='attitude')val=Math.max(1,Math.min(5,val||1)); t[field]=val; save(); if(field==='working')renderRoster(); }
+  render();
+}
+function setTradeField(id,val){ const t=roster.find(x=>x.id===id); if(t){t.trade=val; t.specialties=t.specialties.filter(s=>ALL_SPECIALTIES[val].includes(s)); save(); renderRoster(); render();} }
+function toggleSpec(id,spec){ const t=roster.find(x=>x.id===id); if(!t)return; const i=t.specialties.indexOf(spec); if(i>=0)t.specialties.splice(i,1); else t.specialties.push(spec); save(); renderRoster(); render(); }
+function addTech(){
+  const advisor=currentTrade==='Comfort Advisor';
+  roster.push({id:nextId++, name:advisor?'New Advisor':'New Tech', trade:currentTrade, skill:3, attitude:4, zone:'Central', specialties:[],
+    dClose:advisor?0:30,dTicket:advisor?0:1500, mClose:advisor?0:30,mTicket:advisor?0:500,
+    sClose:30,sTicket:advisor?10000:4000, working:true});
+  save(); renderRoster(); render();
+}
+function delTech(id){ const t=roster.find(x=>x.id===id); if(t&&confirm(`Remove ${t.name}?`)){ roster=roster.filter(x=>x.id!==id); save(); renderRoster(); render(); } }
+
+/* ══════════════ EXPORT / IMPORT ══════════════ */
+function exportRoster(){
+  const branding = {marketName,marketLogo};
+  const blob = new Blob([JSON.stringify({roster,nextId,branding},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='right-tech-right-call-roster.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+function importRoster(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+    const raw=JSON.parse(r.result);
+    const d=normalizeRosterData(raw);
+    roster=d.roster; nextId=d.nextId;
+    if(raw.branding){
+      const brand=normalizeBranding(raw.branding);
+      marketName=brand.marketName; marketLogo=brand.marketLogo;
+      saveBranding(); updateBranding();
+    }
+    save(); renderRoster(); render();
+  }catch(err){alert('Could not import that roster. Please choose a valid Right Tech roster export.');} };
+  r.readAsText(f); e.target.value='';
+}
+
+/* ══════════════ INIT ══════════════ */
+function init() {
+  if (!load()) { roster = []; nextId = 1; save(); }
+  loadBranding();
+  updateBranding();
+  syncTradeRules();
+  populateEquipment();
+  updateAgeState();
+  weights = computePreset();
+  renderWeights();
+  renderRoster();
+  render();
+}
+init();
+</script>
+</body>
+</html>
