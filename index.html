@@ -596,6 +596,7 @@
       </div>
       <div class="roster-actions">
         <button class="btn primary" onclick="addTech()">+ Add Tech</button>
+        <button class="btn" id="share-team-btn" onclick="copyTeamSetupLink()">Copy Team Link</button>
         <button class="btn" onclick="exportRoster()">Export</button>
         <button class="btn" onclick="document.getElementById('import-file').click()">Import</button>
         <button class="btn ghost" onclick="loadSample()">Try Demo Data</button>
@@ -606,7 +607,7 @@
     <section class="brand-settings" aria-labelledby="brand-settings-title">
       <div class="brand-settings-copy">
         <h2 id="brand-settings-title">Market Branding</h2>
-        <p>Add the market name and logo shown in the header. Branding stays in this browser and is included when you export the roster.</p>
+        <p>Add the market name and logo shown in the header. Copy Team Link packages the branding and roster so teammates can install and keep the setup in their browser.</p>
       </div>
       <div class="brand-controls">
         <div class="brand-field">
@@ -861,6 +862,128 @@ function normalizeRosterData(data) {
   const maxId = cleaned.reduce((max, tech) => Math.max(max, tech.id), 0);
   const requestedNextId = Number.isInteger(data.nextId) ? data.nextId : 0;
   return { roster: cleaned, nextId: Math.max(1, maxId + 1, requestedNextId) };
+}
+
+/* ══════════════ TEAM LINK SHARING ══════════════ */
+function compactRosterForSharing() {
+  return roster.map(t=>[
+    t.id,t.name,t.trade,t.skill,t.attitude,t.zone,t.specialties,
+    t.dClose,t.dTicket,t.mClose,t.mTicket,t.sClose,t.sTicket,t.working?1:0
+  ]);
+}
+function inflateSharedRoster(rows) {
+  if (!Array.isArray(rows)) throw new Error('Invalid shared roster.');
+  return rows.map((row,index)=>{
+    if (!Array.isArray(row) || row.length<14) throw new Error('Invalid shared technician.');
+    return {
+      id:Number(row[0])||index+1, name:String(row[1]||'New Tech'), trade:String(row[2]||'HVAC'),
+      skill:Number(row[3]), attitude:Number(row[4]), zone:String(row[5]||'Central'),
+      specialties:Array.isArray(row[6])?row[6]:[],
+      dClose:Number(row[7]), dTicket:Number(row[8]), mClose:Number(row[9]), mTicket:Number(row[10]),
+      sClose:Number(row[11]), sTicket:Number(row[12]), working:row[13]!==0
+    };
+  });
+}
+function compactLogoForSharing(dataUrl) {
+  if (!dataUrl) return Promise.resolve('');
+  return new Promise(resolve=>{
+    const image=new Image();
+    image.onload=()=>{
+      try {
+        const max=180;
+        const scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        const compact=canvas.toDataURL('image/webp',0.78);
+        resolve(compact.length<=90000?compact:'');
+      } catch(e) { resolve(''); }
+    };
+    image.onerror=()=>resolve('');
+    image.src=dataUrl;
+  });
+}
+async function copyTeamSetupLink() {
+  const button=document.getElementById('share-team-btn');
+  const original=button.textContent;
+  try {
+    if (location.protocol==='file:') throw new Error('Open the hosted version before copying a Team Link.');
+    const sharedLogo=await compactLogoForSharing(marketLogo);
+    const data={v:1,r:compactRosterForSharing(),k:marketName,l:sharedLogo};
+    const payload=await encodeSharedSetup(JSON.stringify(data));
+    const url=location.href.split('#')[0]+'#market-setup='+payload;
+    if (url.length>100000) throw new Error('This roster is too large for a reliable Team Link. Use Export instead.');
+    await copyText(url);
+    button.textContent='Team Link Copied';
+    setTimeout(()=>button.textContent=original,2200);
+    if (marketLogo && !sharedLogo) alert('The Team Link was copied, but the logo was too large to include. The roster and market name are included.');
+  } catch(error) {
+    alert(error.message||'Could not copy the Team Link.');
+  }
+}
+async function readSharedSetupFromUrl() {
+  if (!location.hash.includes('market-setup=')) return null;
+  try {
+    let raw=location.hash.slice(location.hash.indexOf('market-setup=')+'market-setup='.length);
+    try { raw=decodeURIComponent(raw); } catch(e) {}
+    raw=raw.replace(/\s+/g,'');
+    const match=raw.match(/^([gr]\.[A-Za-z0-9_-]+)/);
+    if (!match) throw new Error('Invalid setup link.');
+    const data=JSON.parse(await decodeSharedSetup(match[1]));
+    if (!data || data.v!==1 || !Array.isArray(data.r)) throw new Error('Invalid setup data.');
+    const normalizedRoster=normalizeRosterData({roster:inflateSharedRoster(data.r)});
+    const normalizedBrand=normalizeBranding({marketName:data.k,marketLogo:data.l});
+    return {
+      roster:normalizedRoster.roster, nextId:normalizedRoster.nextId,
+      marketName:normalizedBrand.marketName, marketLogo:normalizedBrand.marketLogo
+    };
+  } catch(error) {
+    alert('This Team Link is damaged or incomplete. Your saved setup will be used instead.');
+    return null;
+  }
+}
+async function encodeSharedSetup(text) {
+  const bytes=new TextEncoder().encode(text);
+  if (typeof CompressionStream==='function') {
+    const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    return 'g.'+bytesToBase64Url(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  return 'r.'+bytesToBase64Url(bytes);
+}
+async function decodeSharedSetup(payload) {
+  const mode=payload.slice(0,2);
+  const bytes=base64UrlToBytes(payload.slice(2));
+  if (mode==='g.') {
+    if (typeof DecompressionStream!=='function') throw new Error('Compressed links are not supported.');
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new TextDecoder().decode(await new Response(stream).arrayBuffer());
+  }
+  if (mode==='r.') return new TextDecoder().decode(bytes);
+  throw new Error('Unknown setup format.');
+}
+function bytesToBase64Url(bytes) {
+  let binary='';
+  for (let i=0;i<bytes.length;i+=0x8000)
+    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
+}
+function base64UrlToBytes(value) {
+  const padded=value.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((value.length+3)%4);
+  const binary=atob(padded);
+  const bytes=new Uint8Array(binary.length);
+  for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(text); return; } catch(e) {}
+  }
+  const area=document.createElement('textarea');
+  area.value=text; area.style.position='fixed'; area.style.opacity='0';
+  document.body.appendChild(area); area.select();
+  if (!document.execCommand('copy')) throw new Error('Copy failed.');
+  area.remove();
 }
 
 /* ══════════════ SAMPLE DATA ══════════════ */
@@ -1278,9 +1401,17 @@ function importRoster(e){
 }
 
 /* ══════════════ INIT ══════════════ */
-function init() {
-  if (!load()) { roster = []; nextId = 1; save(); }
-  loadBranding();
+async function init() {
+  const shared=await readSharedSetupFromUrl();
+  if (shared) {
+    roster=shared.roster; nextId=shared.nextId;
+    marketName=shared.marketName; marketLogo=shared.marketLogo;
+    save(); saveBranding();
+    history.replaceState(null,'',location.pathname+location.search);
+  } else {
+    if (!load()) { roster = []; nextId = 1; save(); }
+    loadBranding();
+  }
   updateBranding();
   syncTradeRules();
   populateEquipment();
@@ -1289,6 +1420,7 @@ function init() {
   renderWeights();
   renderRoster();
   render();
+  if (shared) document.getElementById('save-note').textContent='Team setup installed and saved in this browser.';
 }
 init();
 </script>
