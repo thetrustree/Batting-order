@@ -1,1509 +1,1827 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<!-- Home Screen app icon support -->
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#001E60">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tech Batting Order">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<title>Right Tech Right Call — Dispatch Matrix</title>
+
+<html lang="en" style="--navy: #002e7a; --navy-2: #000000; --orange: #b51a00; --aqua: #eef2f5; --cream: #f4f5f6; --steel: #47515f;"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#080b10" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="Batting Order" name="apple-mobile-web-app-title"/>
+<link href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23112543%22%2F%3E%3Cpath%20d%3D%22M60%2012%2099%2028v30c0%2026-19%2040-39%2051C40%2098%2021%2084%2021%2058V28Z%22%20fill%3D%22none%22%20stroke%3D%22%23e1a46b%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2257%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3E5%E2%98%85%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%2276%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3ECALL%3C%2Ftext%3E%3C%2Fsvg%3E" rel="icon"/>
+<title>5 Star Call | Batting Order</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600;700&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --navy:   #001E60;
-    --steel:  #A1561C;
-    --orange: #E87722;
-    --orange-light: #FFB81C;
-    --aqua:   #B1E4E3;
-    --white:  #4E3629;
-    --off:    #FFFFFF;
-    --mid:    #4E3629;
-    --light:  #001E60;
-    --panel:  #FFFFFF;
-    --deep:   #F3FBFB;
-    --border: #B1E4E3;
-    --green:  #001E60;
-    --red:    #A1561C;
-    --ink:    #001E60;
-  }
-
-  body {
-    font-family: 'Barlow', sans-serif;
-    background: var(--deep);
-    color: var(--white);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── HEADER ── */
-  .header {
-    background: var(--navy);
-    padding: 26px 40px 20px;
-    border-bottom: 4px solid var(--orange);
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .header-brand { display:flex; align-items:center; gap:16px; min-width:0; }
-  .market-logo {
-    width:96px;
-    height:88px;
-    object-fit:contain;
-    background:transparent;
-    border:0;
-    border-radius:0;
-    padding:0;
-    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.38));
-    flex-shrink:0;
-  }
-  .header::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 6px;
-    background: var(--orange);
-  }
-  .header-label {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: clamp(18px, 2.4vw, 24px);
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: var(--orange);
-    text-transform: uppercase;
-    margin-bottom: 5px;
-    line-height: 1;
-  }
-  .header h1 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: clamp(30px, 5vw, 50px);
-    font-weight: 900;
-    line-height: 0.95;
-    color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .header h1 span { color: var(--orange); }
-  .header-sub { margin-top: 6px; font-size: 13px; color: var(--border); }
-
-  /* ── TABS ── */
-  .tabs { display: flex; gap: 6px; }
-  .tab {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--mid);
-    background: var(--deep);
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    padding: 10px 22px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .tab:hover { color: var(--white); border-color: var(--orange); }
-  .tab.active { background: var(--orange); border-color: var(--orange); color: var(--ink); }
-
-  /* ── SCREENS ── */
-  .screen { display: none; }
-  .screen.active { display: block; }
-
-  .panel-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    color: var(--steel);
-    text-transform: uppercase;
-    margin-bottom: 22px;
-  }
-
-  /* ── DISPATCH LAYOUT ── */
-  .dispatch-main {
-    display: grid;
-    grid-template-columns: 440px 1fr;
-    min-height: calc(100vh - 116px);
-  }
-  .setup-panel {
-    background: var(--panel);
-    padding: 30px 34px;
-    border-right: 1px solid rgba(0,30,96,0.14);
-  }
-  .board-panel {
-    background: var(--deep);
-    padding: 30px 36px;
-  }
-
-  .field-group { margin-bottom: 22px; }
-  .field-label {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
-    text-transform: uppercase; color: var(--mid);
-    margin-bottom: 8px; display: block;
-  }
-  .field-desc { font-size: 11px; color: var(--mid); margin-bottom: 9px; }
-
-  /* Pills */
-  .pill-group { display: flex; gap: 7px; flex-wrap: wrap; }
-  .pill {
-    background: var(--deep);
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    padding: 9px 15px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 15px; font-weight: 700;
-    color: var(--mid);
-    cursor: pointer; transition: all 0.15s; user-select: none;
-    appearance: none;
-  }
-  .setup-panel .pill { background: var(--off); }
-  .pill:hover { border-color: var(--orange); color: var(--white); }
-  .pill.active { background: var(--orange); border-color: var(--orange); color: var(--ink); }
-
-  /* Inputs */
-  .num-input {
-    width: 100%;
-    background: var(--deep);
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    padding: 11px 14px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 22px; font-weight: 700;
-    color: var(--white); outline: none;
-    transition: border-color 0.2s;
-  }
-  .num-input:focus { border-color: var(--orange); }
-  .input-suffix-row { display: flex; align-items: center; gap: 10px; }
-  .input-suffix { font-size: 12px; color: var(--mid); white-space: nowrap; }
-
-  select.num-input { -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 36px;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234E3629' stroke-width='3'><polyline points='6 9 12 15 18 9'/></svg>");
-    background-repeat: no-repeat; background-position: right 12px center; }
-
-  /* Replacement opportunity banner */
-  .hv-banner {
-    background: var(--orange-light);
-    color: var(--ink);
-    border-left: 5px solid var(--orange);
-    border-radius: 4px;
-    padding: 12px 16px;
-    margin: 14px 0 4px;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    animation: pulseHV 0.4s ease;
-  }
-  .hv-banner.show { display: flex; }
-  @keyframes pulseHV { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-  .hv-banner .hv-icon { font-family:'Barlow Condensed',sans-serif; font-size: 28px; font-weight: 900; line-height: 1; }
-  .hv-banner .hv-text { font-family:'Barlow Condensed',sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; font-size: 17px; line-height: 1.05; }
-  .hv-banner .hv-text small { display:block; font-family:'Barlow',sans-serif; font-weight:500; font-size: 11px; letter-spacing: 0; text-transform: none; color: rgba(0,30,96,0.78); margin-top: 2px; }
-
-  .divider { border: none; border-top: 1px solid rgba(0,30,96,0.14); margin: 24px 0; }
-
-  /* Weights */
-  .weights-head { display:flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
-  .weights-total {
-    font-family:'Barlow Condensed',sans-serif; font-size: 18px; font-weight: 900;
-  }
-  .weights-total.ok { color: var(--green); }
-  .weights-total.off { color: var(--orange); }
-  .weight-row { display:flex; align-items:center; gap:12px; margin-bottom: 13px; }
-  .weight-name { font-size: 11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color: var(--light); width: 92px; flex-shrink:0; }
-  .weight-slider { flex:1; }
-  .weight-val { font-family:'Barlow Condensed',sans-serif; font-size: 20px; font-weight:900; color: var(--white); width: 42px; text-align:right; }
-
-  input[type=range] {
-    -webkit-appearance: none; width: 100%; height: 4px;
-    background: var(--border); border-radius: 2px; outline: none;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--orange); cursor: pointer; border: 3px solid var(--navy);
-    box-shadow: 0 0 0 2px var(--orange);
-  }
-  input[type=range]::-moz-range-thumb {
-    width: 18px; height: 18px; border-radius: 50%; background: var(--orange);
-    cursor: pointer; border: 3px solid var(--navy); box-shadow: 0 0 0 2px var(--orange);
-  }
-
-  .reset-w-btn {
-    background: transparent; border: 1px solid var(--border); color: var(--mid);
-    padding: 5px 12px; border-radius: 4px; font-family:'Barlow',sans-serif;
-    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; transition: all 0.2s;
-  }
-  .reset-w-btn:hover { border-color: var(--orange); color: var(--white); }
-
-  /* ── BATTING ORDER ── */
-  .board-head { display:flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-  .board-context { font-size: 12px; color: var(--mid); }
-  .board-context b { color: var(--white); font-weight: 700; }
-
-  .tech-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 16px 18px;
-    margin-bottom: 11px;
-    display: grid;
-    grid-template-columns: 44px 1fr auto;
-    gap: 16px;
-    align-items: center;
-    animation: fadeUp 0.3s ease backwards;
-  }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .tech-card.rank-1 {
-    border: 2px solid var(--orange);
-    background: linear-gradient(135deg, #FFFFFF, rgba(255,184,28,0.24));
-    box-shadow: 0 6px 24px rgba(232,119,34,0.20);
-  }
-  .tech-card.unqualified {
-    opacity: 0.72;
-    border-style: dashed;
-  }
-  .tech-rank {
-    font-family:'Barlow Condensed',sans-serif; font-size: 30px; font-weight: 900;
-    color: var(--mid); text-align:center; line-height: 1;
-  }
-  .tech-card.rank-1 .tech-rank { color: var(--orange); font-size: 38px; }
-
-  .tech-name { font-family:'Barlow Condensed',sans-serif; font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1; display:flex; align-items:center; gap: 10px; flex-wrap: wrap; }
-  .send-tag {
-    font-family:'Barlow',sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
-    background: var(--orange); color: var(--ink); padding: 3px 8px; border-radius: 3px; text-transform: uppercase;
-  }
-  .trade-tag {
-    font-family:'Barlow',sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1px;
-    background: var(--steel); color: #fff; padding: 3px 8px; border-radius: 3px; text-transform: uppercase;
-  }
-  .tech-reason { font-size: 12px; color: var(--light); margin-top: 6px; }
-  .tech-chips { display:flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .chip {
-    font-size: 10px; font-weight: 600; letter-spacing: 0.5px; color: var(--mid);
-    background: var(--deep); border: 1px solid var(--border); padding: 3px 8px; border-radius: 3px;
-  }
-  .chip b { color: var(--white); font-weight: 700; }
-  .chip.warn { border-color: var(--orange); color: var(--steel); }
-
-  .tech-score-wrap { text-align: right; min-width: 92px; }
-  .tech-score {
-    font-family:'Barlow Condensed',sans-serif; font-size: 40px; font-weight: 900;
-    color: var(--white); line-height: 0.9;
-  }
-  .fit-label {
-    font-family:'Barlow Condensed',sans-serif;
-    font-size: 25px;
-    font-weight: 900;
-    color: var(--white);
-    line-height: 1;
-    white-space: nowrap;
-  }
-  .tech-card.rank-1 .fit-label { color: var(--steel); font-size: 29px; }
-  .fit-score { font-size: 10px; color: var(--mid); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
-  .tech-card.rank-1 .tech-score { color: var(--orange); font-size: 48px; }
-  .tech-score small { font-size: 11px; color: var(--mid); display:block; font-family:'Barlow',sans-serif; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px;}
-  .score-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
-  .score-bar i { display:block; height: 100%; background: var(--orange); border-radius: 2px; transition: width 0.4s ease; }
-
-  .empty-state { text-align:center; padding: 60px 20px; color: var(--mid); }
-  .empty-state .big { font-family:'Barlow Condensed',sans-serif; font-size: 26px; font-weight: 900; color: var(--light); text-transform: uppercase; margin-bottom: 8px; }
-  .empty-actions { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:18px; }
-  .model-note {
-    background: var(--off);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--steel);
-    border-radius: 4px;
-    color: var(--mid);
-    font-size: 11px;
-    line-height: 1.45;
-    margin: 16px 0 22px;
-    padding: 10px 12px;
-  }
-  .model-note b { color: var(--white); }
-  .qualification-note {
-    background: rgba(177,228,227,0.48);
-    border: 1px solid var(--orange);
-    border-radius: 4px;
-    color: var(--ink);
-    font-size: 12px;
-    margin: 0 0 16px;
-    padding: 10px 12px;
-  }
-  .score-details { margin-top: 10px; }
-  .score-details summary {
-    color: var(--steel);
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .breakdown {
-    display:grid;
-    grid-template-columns: repeat(5, minmax(72px,1fr));
-    gap:6px;
-    margin-top:8px;
-  }
-  .breakdown-item {
-    background: var(--deep);
-    border:1px solid var(--border);
-    border-radius:4px;
-    color:var(--mid);
-    font-size:9px;
-    padding:6px;
-    text-transform:uppercase;
-  }
-  .breakdown-item b { color:var(--white); display:block; font-size:13px; margin-top:2px; }
-
-  /* ── ROSTER ── */
-  .roster-wrap { padding: 30px 40px; background: var(--deep); min-height: calc(100vh - 116px); }
-  .roster-toolbar { display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-  .roster-actions { display:flex; gap: 8px; flex-wrap: wrap; }
-  .brand-settings {
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-top:4px solid var(--orange);
-    border-radius:6px;
-    display:grid;
-    grid-template-columns:minmax(200px,0.8fr) minmax(300px,1.7fr);
-    gap:24px;
-    margin-bottom:24px;
-    padding:18px 20px;
-  }
-  .brand-settings-copy h2 {
-    font-family:'Barlow Condensed',sans-serif;
-    font-size:19px;
-    text-transform:uppercase;
-    letter-spacing:1px;
-  }
-  .brand-settings-copy p { color:var(--mid); font-size:11px; line-height:1.45; margin-top:4px; }
-  .brand-controls { display:grid; grid-template-columns:minmax(170px,1fr) minmax(190px,1fr) auto; align-items:end; gap:14px; }
-  .brand-field label { color:var(--mid); display:block; font-size:10px; font-weight:700; letter-spacing:1px; margin-bottom:6px; text-transform:uppercase; }
-  .brand-input {
-    background:var(--deep);
-    border:1px solid var(--border);
-    border-radius:4px;
-    color:var(--white);
-    font:600 15px 'Barlow',sans-serif;
-    padding:9px 10px;
-    width:100%;
-  }
-  .logo-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .logo-status { color:var(--mid); font-size:10px; width:100%; }
-  .btn {
-    font-family:'Barlow Condensed',sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; padding: 9px 18px; border-radius: 4px; cursor: pointer;
-    border: 2px solid var(--border); background: var(--panel); color: var(--light); transition: all 0.15s;
-  }
-  .btn:hover { border-color: var(--orange); color: var(--white); }
-  .btn.primary { background: var(--orange); border-color: var(--orange); color: var(--ink); }
-  .btn.primary:hover { background: var(--orange-light); }
-  .btn.ghost { background: transparent; }
-
-  table.roster { width: 100%; border-collapse: collapse; }
-  table.roster th {
-    font-family:'Barlow Condensed',sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
-    text-transform: uppercase; color: var(--mid); text-align: left; padding: 10px 10px; border-bottom: 2px solid var(--border);
-  }
-  table.roster td { padding: 8px 10px; border-bottom: 1px solid rgba(0,30,96,0.10); font-size: 13px; }
-  table.roster tr.off-today { opacity: 0.4; }
-  .ti { width: 100%; background: var(--deep); border: 1px solid var(--border); border-radius: 4px; color: var(--white); padding: 7px 9px; font-family:'Barlow',sans-serif; font-size: 13px; outline: none; }
-  .ti:focus { border-color: var(--orange); }
-  .ti.center { text-align: center; }
-  select.ti { -webkit-appearance:none; appearance:none; cursor:pointer; }
-  .row-name { font-family:'Barlow Condensed',sans-serif; font-weight: 700; font-size: 15px; }
-  .work-toggle { width: 22px; height: 22px; accent-color: var(--orange); cursor: pointer; }
-  .del-btn { background:transparent; border:none; color: var(--mid); cursor:pointer; font-size: 18px; line-height: 1; padding: 4px 8px; border-radius: 4px; }
-  .del-btn:hover { color: var(--red); background: rgba(232,119,34,0.12); }
-  .spec-cell { min-width: 220px; }
-  .spec-tags { display:flex; flex-wrap: wrap; gap: 4px; }
-  .spec-tag { font-size: 10px; padding: 2px 7px; border-radius: 3px; background: var(--steel); color: #fff; cursor: pointer; user-select:none; border: 1px solid transparent; }
-  .spec-tag.off { background: transparent; border: 1px solid var(--border); color: var(--mid); }
-
-  /* ── BOTTOM ── */
-  .bottom-bar {
-    background: var(--navy); border-top: 2px solid var(--border);
-    padding: 14px 40px; display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-  }
-  .bottom-quote { font-size: 13px; color: var(--mid); font-style: italic; }
-  .bottom-quote strong { color: var(--orange); font-style: normal; }
-  .save-note { font-size: 11px; color: var(--mid); }
-  .bottom-bar .bottom-quote, .bottom-bar .save-note { color:var(--border); }
-
-  @media (max-width: 980px) {
-    .dispatch-main { grid-template-columns: 1fr; }
-    .setup-panel { border-right: none; border-bottom: 1px solid rgba(0,30,96,0.14); }
-    .header, .setup-panel, .board-panel, .roster-wrap, .bottom-bar { padding-left: 20px; padding-right: 20px; }
-    .roster-wrap { overflow-x: auto; }
-    .brand-settings { grid-template-columns:1fr; gap:14px; }
-  }
-
-  /* ── ROSTER: grouped metric headers ── */
-  .roster-scroll { overflow-x: auto; }
-  table.roster th.grp {
-    text-align:center; color: var(--orange); border-bottom: 2px solid var(--orange);
-    font-size:11px; letter-spacing:2px;
-  }
-  table.roster th.sub { font-size:10px; color: var(--mid); letter-spacing:1px; }
-  .ti.tiny { padding:6px 6px; font-size:12px; }
-  .na-value { color:var(--border); display:block; font-weight:700; text-align:center; }
-  .age-note { font-size:11px; color: var(--mid); margin-top:9px; line-height:1.4; }
-  .age-note b { color: var(--white); font-weight:700; }
-  .pill.muted { opacity:0.35; pointer-events:none; }
-
-  button.spec-tag { font-family: inherit; appearance: none; }
-  button:focus-visible, select:focus-visible, input:focus-visible {
-    outline: 3px solid var(--orange);
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 560px) {
-    .header { align-items: stretch; }
-    .tabs { width: 100%; }
-    .tab { flex: 1; padding: 9px 10px; font-size: 14px; }
-    .setup-panel, .board-panel, .roster-wrap { padding-top: 22px; padding-bottom: 22px; }
-    .tech-card {
-      grid-template-columns: 32px minmax(0, 1fr);
-      gap: 10px;
-      padding: 14px 12px;
+    :root {
+      --navy: #080b10;
+      --navy-2: #1a2230;
+      --orange: #8f1f2d;
+      --yellow: #d9e0e7;
+      --aqua: #eef2f5;
+      --aqua-2: #9aa7b4;
+      --cream: #f4f5f6;
+      --ink: #171c24;
+      --muted: #64707d;
+      --line: #c4c9cf;
+      --green: #8f1f2d;
+      --red: #8f1f2d;
+      --white: #fff;
+      --steel: #47515f;
+      --steel-2: #cdd3d9;
+      --shadow: 0 16px 38px rgba(8, 11, 16, .18);
     }
-    .tech-score-wrap {
-      grid-column: 2;
-      min-width: 0;
-      text-align: left;
-      display: grid;
-      grid-template-columns: auto 1fr;
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(143, 31, 45, .16), transparent 30rem),
+        radial-gradient(circle at 88% 10%, rgba(71, 81, 95, .18), transparent 28rem),
+        linear-gradient(180deg, #f7f8f9 0, #eceff2 45%, #dde2e7 100%);
+      font: 16px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 56px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
       align-items: center;
+      padding: 24px 28px;
+      color: white;
+      border-radius: 24px;
+      background:
+        linear-gradient(110deg, rgba(255,255,255,.09), transparent 36%),
+        linear-gradient(135deg, #050609 0%, #171c24 52%, #52131d 100%);
+      border: 1px solid rgba(210, 216, 222, .22);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 128px;
+      height: 128px;
+      flex: 0 0 auto;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .44));
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: #d6dde4;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .hero p:last-child {
+      margin: 9px 0 0;
+      color: #e7ebef;
+    }
+
+    .hero-actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .customize-button {
+      align-self: flex-start;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: .72rem;
+      opacity: .78;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--navy);
+      background: white;
+      font-weight: 800;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(8, 27, 44, .16); }
+    .btn.primary { background: var(--orange); color: white; border-color: #b94351; }
+    #addTech {
+      color: white;
+      background: linear-gradient(180deg, #b02f3e, #781925);
+      border-color: #c45260;
+    }
+    #addTech:hover { background: linear-gradient(180deg, #bf3a49, #8f1f2d); }
+    .btn.soft { background: var(--aqua); color: var(--navy); border-color: var(--aqua-2); }
+    .btn.ghost { background: transparent; color: white; border-color: rgba(255,255,255,.35); }
+    .btn.danger { color: var(--red); border-color: #ecc5bf; background: #fff8f7; }
+    .btn.small { padding: 7px 10px; font-size: .86rem; border-radius: 9px; }
+    #deleteTeam { display: none; }
+    body.editing #deleteTeam { display: inline-block; }
+
+    .switcher {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin: 18px 0;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 7px 20px rgba(23, 28, 36, .08);
+    }
+
+    .switcher button {
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 850;
+    }
+
+    .switcher button[aria-selected="true"] {
+      color: white;
+      background: linear-gradient(135deg, #080b10, #323b47);
+      box-shadow: 0 5px 12px rgba(23, 28, 36, .24);
+    }
+
+    .switcher .add-team-button {
+      border: 1px dashed var(--aqua-2);
+      color: var(--navy);
+      background: rgba(238,242,245,.72);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 7px 20px rgba(23, 28, 36, .08);
+    }
+
+    .summary-card { padding: 17px 19px; }
+    .summary-card .label {
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .summary-card .value {
+      display: block;
+      margin-top: 4px;
+      color: var(--navy);
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -.025em;
+    }
+
+    .warning {
+      margin: 0 0 18px;
+      padding: 13px 16px;
+      border: 1px solid #eed88e;
+      border-radius: 14px;
+      color: #6a4a00;
+      background: #fff8d9;
+      font-size: .92rem;
+    }
+
+    .panel { overflow: hidden; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2 { margin: 0; font-size: 1.15rem; color: var(--navy); }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+    .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .leaderboard { padding: 8px 14px 14px; }
+    .tech {
+      margin-top: 9px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .tech-main {
+      display: grid;
+      grid-template-columns: 52px minmax(160px, 1fr) 130px 120px;
       gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
     }
-    .tech-score, .tech-card.rank-1 .tech-score { font-size: 36px; }
-    .score-bar { margin-top: 0; }
-    .breakdown { grid-template-columns: repeat(2, minmax(90px,1fr)); }
-    .market-logo { width:72px; height:68px; }
-    .brand-controls { grid-template-columns:1fr; }
-  }
+
+    .rank {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      color: white;
+      background: var(--navy);
+      font-weight: 900;
+    }
+
+    .tech:first-child .rank {
+      color: var(--navy);
+      background: linear-gradient(145deg, #ffffff, var(--steel-2));
+      border: 1px solid #8d98a5;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.55);
+    }
+    .tech-name { font-size: 1.05rem; font-weight: 900; color: var(--navy); }
+    .tech-sub { color: var(--muted); font-size: .83rem; }
+
+    .score-wrap { text-align: right; }
+    .score {
+      color: var(--navy);
+      font-size: 1.42rem;
+      font-weight: 950;
+      letter-spacing: -.03em;
+    }
+    .score-label { display: block; color: var(--muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+
+    .meter {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e4e7ea;
+    }
+    .meter span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4a5360, #8f1f2d);
+    }
+
+    .details { display: none; padding: 0 16px 16px; }
+    .tech.open .details { display: block; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1.5fr .75fr .75fr .7fr;
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--line);
+    }
+
+    .metric-grid > div {
+      min-width: 0;
+      padding: 10px;
+      background: #fff;
+    }
+    .metric-grid .grid-head {
+      color: var(--muted);
+      background: #f2f3f5;
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .metric-input, .setting-input, .name-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #bccbd3;
+      border-radius: 8px;
+      padding: 8px 9px;
+      color: var(--navy);
+      background: var(--cream);
+      font-weight: 800;
+    }
+    .input-shell {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #bccbd3;
+      border-radius: 8px;
+      color: var(--navy);
+      background: var(--cream);
+    }
+    .input-shell:focus-within {
+      border-color: #8f1f2d;
+      box-shadow: 0 0 0 2px rgba(143, 31, 45, .18);
+    }
+    .input-shell .metric-input,
+    .input-shell .setting-input {
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .input-affix {
+      flex: 0 0 auto;
+      padding: 0 0 0 10px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+    .input-affix.suffix { padding: 0 10px 0 0; }
+    .metric-score { font-weight: 900; color: var(--green); text-align: right; }
+    .tech-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+    .rename-inline-label { font-size: .78rem; font-weight: 750; color: var(--muted); }
+    .rename-inline-input { width: min(250px, 100%); }
+
+    .settings { display: none; padding: 18px; }
+    .settings.visible { display: block; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.6fr .7fr .7fr;
+      gap: 9px;
+      align-items: center;
+    }
+    .settings-grid .head { color: var(--muted); font-size: .72rem; font-weight: 850; text-transform: uppercase; }
+    .settings-grid + .settings-grid { margin-top: 9px; }
+    .weight-total { margin: 13px 0 0; color: var(--muted); font-size: .88rem; }
+
+    .empty { padding: 34px; text-align: center; color: var(--muted); }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 5;
+      max-width: min(360px, calc(100% - 40px));
+      padding: 12px 15px;
+      border-radius: 12px;
+      color: white;
+      background: var(--navy);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .share-modal[hidden] { display: none; }
+    .share-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(3, 19, 31, .72);
+    }
+    .share-card {
+      width: min(560px, 100%);
+      padding: 22px;
+      border: 1px solid #aeb6bf;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+    }
+    .share-card h2 { margin: 0; color: var(--navy); }
+    .share-card p { margin: 7px 0 14px; color: var(--muted); }
+    .share-link {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #aeb6bf;
+      border-radius: 9px;
+      color: var(--navy);
+      background: var(--cream);
+    }
+    .share-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+
+    .editor-bar {
+      position: fixed;
+      z-index: 30;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px max(18px, calc((100% - 1180px) / 2));
+      color: white;
+      background: #080b10;
+      box-shadow: 0 -5px 22px rgba(8,11,16,.32);
+    }
+    .editor-bar[hidden] { display: none; }
+    .editor-message strong { display: block; }
+    .editor-message span { color: rgba(255,255,255,.68); font-size: .75rem; }
+    .editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .editor-actions button {
+      min-height: 37px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px;
+      color: white;
+      background: rgba(255,255,255,.08);
+      font-weight: 800;
+    }
+    .editor-actions .editor-primary { color: var(--navy); background: white; }
+    body.editing .app { padding-bottom: 150px; }
+    [data-editor-target] {
+      outline: 2px dashed rgba(217,224,231,.70);
+      outline-offset: 4px;
+      border-radius: 3px;
+      cursor: text;
+    }
+    [data-editor-target]:focus { outline: 3px solid var(--yellow); background: rgba(255,255,255,.96); color: var(--ink); }
+
+    .customizer {
+      position: fixed;
+      z-index: 40;
+      top: 18px;
+      right: 18px;
+      bottom: 78px;
+      width: min(520px, calc(100% - 36px));
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 24px 70px rgba(7,25,46,.34);
+    }
+    .customizer[hidden] { display: none; }
+    .customizer-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 17px;
+      color: white;
+      background: var(--navy);
+    }
+    .customizer-head h2 { margin: 0; color: white; font-size: 1.25rem; }
+    .customizer-head p { margin: 3px 0 0; color: rgba(255,255,255,.72); font-size: .78rem; }
+    .customizer-close { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.34); border-radius: 50%; color: white; background: transparent; font-size: 1.2rem; }
+    .customizer-body { padding: 17px; }
+    .customizer-section { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .customizer-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+    .customizer-section h3 { margin: 0 0 4px; color: var(--navy); }
+    .customizer-section .help { margin: 0 0 12px; color: var(--muted); font-size: .8rem; }
+    .custom-field { margin-bottom: 13px; }
+    .custom-field label { display: block; margin-bottom: 5px; color: var(--navy); font-size: .82rem; font-weight: 800; }
+    .custom-field input[type="text"], .custom-field input[type="file"] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--cream); }
+    .custom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .palette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .palette-field { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 9px; }
+    .palette-field input { width: 46px; height: 42px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: white; cursor: pointer; }
+    .palette-field label { color: var(--navy); font-size: .8rem; font-weight: 800; line-height: 1.15; }
+    .palette-field label span { display: block; margin-top: 2px; color: var(--muted); font-size: .68rem; font-weight: 500; }
+    .customizer-foot {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 17px;
+      border-top: 1px solid var(--line);
+      background: white;
+    }
+
+    @media (max-width: 760px) {
+      .app { width: min(100% - 18px, 1180px); padding-top: 9px; }
+      .hero { align-items: flex-start; flex-direction: column; padding: 21px; border-radius: 18px; }
+      .brand { align-items: flex-start; gap: 13px; }
+      .brand-logo { width: 86px; height: 86px; }
+      .hero-actions { justify-content: flex-start; }
+      .customize-button { order: 10; }
+      .summary { grid-template-columns: 1fr; gap: 8px; }
+      .summary-card { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; }
+      .summary-card .value { margin: 0; font-size: 1.12rem; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .panel-actions { justify-content: flex-start; }
+      .tech-main { grid-template-columns: 42px minmax(0, 1fr) 88px; }
+      .tech-main .meter { display: none; }
+      .metric-grid { grid-template-columns: 1.4fr .75fr .75fr; }
+      .metric-grid .attain { display: none; }
+      .settings-grid { grid-template-columns: 1.4fr .8fr .8fr; }
+      .editor-bar { display: block; }
+      .editor-actions { justify-content: flex-start; margin-top: 10px; }
+      .custom-grid, .palette-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ARMOR v1.3: compact, same-line coaching indicators */
+    .tech-main {
+      grid-template-columns: 42px minmax(170px, 1.15fr) minmax(0, 3.5fr) 88px;
+      gap: 12px;
+      padding: 12px 15px;
+      align-items: center;
+    }
+    .tech-name { font-size: .99rem; line-height: 1.2; }
+    .tech-sub { margin-top: 3px; font-size: .73rem; }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+      align-items: stretch;
+    }
+    .kpi-chip {
+      min-width: 0;
+      min-height: 54px;
+      padding: 6px 3px 5px;
+      border: 1px solid #8a9099;
+      border-radius: 8px;
+      background: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .kpi-chip.above { border-color: #16804a; }
+    .kpi-chip.below { border-color: #b52e2c; }
+    .kpi-chip.at, .kpi-chip.no-target { border-color: #a0a8b2; }
+    .kpi-name {
+      display: block;
+      max-width: 100%;
+      color: #536071;
+      font-size: .61rem;
+      line-height: 1.1;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+    .kpi-value {
+      display: block;
+      max-width: 100%;
+      color: #566273;
+      font-size: .97rem;
+      line-height: 1.05;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .kpi-chip.above .kpi-value { color: #12653c; }
+    .kpi-chip.below .kpi-value { color: #992320; }
+    .score-wrap { text-align: right; }
+    .score { font-size: 1.35rem; }
+    .score-label { font-size: .62rem; }
+    .kpi-legend { padding: 7px 20px 0; color: #556273; font-size: .75rem; }
+    .kpi-legend strong { color: #102948; }
+    /* v1.5.3: All five KPI boxes stay beside the name on every viewport.
+       Narrow displays scroll each technician row horizontally instead of wrapping. */
+    .tech-main { grid-template-columns: 42px minmax(165px, 1.15fr) minmax(390px, 3.5fr) 88px; }
+    @media (max-width: 920px) {
+      .tech { overflow-x: auto; }
+      .tech-main {
+        min-width: 790px;
+        grid-template-columns: 42px 165px minmax(390px, 1fr) 88px;
+        gap: 9px;
+      }
+      .tech-main .kpi-strip { grid-column: 3; grid-row: 1; }
+    }
+    @media (max-width: 460px) {
+      .tech-main { padding: 11px; }
+      .kpi-chip { min-height: 54px; }
+    }
+  
+/* v1.5 import safety patch: no changes to the overall design */
+.import-review[hidden] { display:none; }
+.import-review { position:fixed; inset:0; z-index:100; background:rgba(5,12,25,.75); display:grid; place-items:center; padding:16px; }
+.import-dialog { width:min(920px,100%); max-height:92vh; overflow:auto; background:white; border-radius:17px; padding:22px; color:#182330; box-shadow:0 22px 80px rgba(0,0,0,.4); }
+.import-dialog h2 { margin:0 0 5px; } .import-dialog p { margin:5px 0 13px; color:#566276; }
+.import-grid { display:grid; grid-template-columns:minmax(150px,1fr) minmax(180px,1fr); gap:9px 16px; align-items:center; }
+.import-grid label { font-weight:750; font-size:.87rem; }
+.import-grid select { width:100%; padding:9px; background:#fff; border:1px solid #9ba8b9; border-radius:8px; font:inherit; }
+.import-panel { margin:14px 0; padding:14px; border:1px solid #d5dce5; border-radius:12px; background:#f7f9fb; }
+.import-actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:15px; }
+.import-alert { color:#754900!important; background:#fff6dc; border:1px solid #ecd390; border-radius:9px; padding:10px; }
+.import-preview-list { font-size:.84rem; line-height:1.7; max-height:110px; overflow:auto; }
+.import-review .btn { border:1px solid #adb7c2; } .import-review .btn.primary { background:#1b3b66; color:white; }
+@media(max-width:600px){ .import-grid{grid-template-columns:1fr;} .import-dialog{padding:14px;} }
+.kpi-chip.no-target .kpi-value { color:#66788d; }
 </style>
-
 </head>
-<body>
-
-<div class="header">
-  <div class="header-brand">
-    <img class="market-logo" id="market-logo-display" alt="Market logo" hidden>
-    <div>
-      <div class="header-label" id="market-name-display">Your Market</div>
-      <h1>Right Tech <span>Right Call</span></h1>
-      <div class="header-sub">Field Dispatch Decision Tool · Rank qualified technicians using call fit, stable benchmarks, and your priorities.</div>
-    </div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" id="tab-dispatch" onclick="showScreen('dispatch')">Dispatch Board</button>
-    <button class="tab" id="tab-roster" onclick="showScreen('roster')">Roster</button>
-  </div>
+<body class="" data-gr-ext-installed="" data-new-gr-c-s-check-loaded="9.101.0">
+<main class="app">
+<section class="hero">
+<div class="brand">
+<img alt="5 Star Call Batting Order" class="brand-logo" id="brandLogo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23112543%22%2F%3E%3Cpath%20d%3D%22M60%2012%2099%2028v30c0%2026-19%2040-39%2051C40%2098%2021%2084%2021%2058V28Z%22%20fill%3D%22none%22%20stroke%3D%22%23e1a46b%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2257%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3E5%E2%98%85%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%2276%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3ECALL%3C%2Ftext%3E%3C%2Fsvg%3E"/>
+<div class="brand-copy">
+<p class="eyebrow">5 STAR CALL · BATTING ORDER</p>
+<h1>Batting Order</h1>
+<p>Right Tech. Right Call. Better Coaching.</p>
 </div>
-
-<!-- ════════ DISPATCH SCREEN ════════ -->
-<div class="screen active" id="screen-dispatch">
-  <div class="dispatch-main">
-
-    <!-- SETUP -->
-    <div class="setup-panel">
-      <div class="panel-title">The Call</div>
-
-      <div class="field-group">
-        <label class="field-label">Trade</label>
-        <div class="pill-group" id="trade-pills">
-          <button type="button" class="pill active" data-trade="HVAC" aria-pressed="true" onclick="setTrade(this)">HVAC</button>
-          <button type="button" class="pill" data-trade="Plumbing" aria-pressed="false" onclick="setTrade(this)">Plumbing</button>
-          <button type="button" class="pill" data-trade="Electrical" aria-pressed="false" onclick="setTrade(this)">Electrical</button>
-          <button type="button" class="pill" data-trade="Drains" aria-pressed="false" onclick="setTrade(this)">Drains</button>
-          <button type="button" class="pill" data-trade="Comfort Advisor" aria-pressed="false" onclick="setTrade(this)">Comfort Advisor</button>
-        </div>
-      </div>
-
-      <div class="field-group" id="calltype-group">
-        <label class="field-label">Call Type</label>
-        <div class="field-desc" id="calltype-desc">Picks which of the tech's numbers count, and sets the weights.</div>
-        <div class="pill-group" id="calltype-pills">
-          <button type="button" class="pill active" data-type="demand" aria-pressed="true" onclick="setCallType(this)">Demand</button>
-          <button type="button" class="pill" data-type="sales" aria-pressed="false" onclick="setCallType(this)">Sales</button>
-          <button type="button" class="pill" data-type="maintenance" aria-pressed="false" onclick="setCallType(this)">Maintenance</button>
-          <button type="button" class="pill" data-type="warranty" aria-pressed="false" onclick="setCallType(this)">Warranty / Callback</button>
-        </div>
-      </div>
-
-      <div class="field-group" id="age-group">
-        <label class="field-label">System Age</label>
-        <div class="pill-group" id="age-pills">
-          <button type="button" class="pill" data-age="new" aria-pressed="false" onclick="setAge(this)">0–5 yrs</button>
-          <button type="button" class="pill" data-age="aging" aria-pressed="false" onclick="setAge(this)">6–9 yrs</button>
-          <button type="button" class="pill active" data-age="opp" aria-pressed="true" onclick="setAge(this)">10+ yrs</button>
-        </div>
-        <div class="age-note" id="age-note"></div>
-        <div class="hv-banner" id="hv-banner">
-          <div class="hv-icon">$</div>
-          <div class="hv-text">Replacement Opportunity</div>
-        </div>
-      </div>
-
-      <div class="field-group" id="equipment-group">
-        <label class="field-label" for="equipment">Equipment</label>
-        <div class="field-desc">The equipment this call is about.</div>
-        <select class="num-input" id="equipment" onchange="render()"></select>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="zone">Call Zone <span style="color:var(--mid);font-weight:500;text-transform:none;letter-spacing:0;">(tiebreaker only)</span></label>
-        <select class="num-input" id="zone" onchange="render()">
-          <option value="">— Any —</option>
-          <option>North</option><option>South</option><option>East</option><option>West</option><option>Central</option>
-        </select>
-      </div>
-
-      <div class="model-note" id="model-note"></div>
-
-      <hr class="divider">
-
-      <div class="weights-head">
-        <div class="panel-title" style="margin:0;">Match Weights</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="weights-total ok" id="weights-total">100</span>
-          <button class="reset-w-btn" onclick="loadComputedPreset()">Reset to preset</button>
-        </div>
-      </div>
-      <div id="weights"></div>
-    </div>
-
-    <!-- BOARD -->
-    <div class="board-panel">
-      <div class="board-head">
-        <div class="panel-title" style="margin:0;">Recommended Order</div>
-        <div class="board-context" id="board-context"></div>
-      </div>
-      <div id="batting-order"></div>
-    </div>
-  </div>
 </div>
-
-<!-- ════════ ROSTER SCREEN ════════ -->
-<div class="screen" id="screen-roster">
-  <div class="roster-wrap">
-    <div class="roster-toolbar">
-      <div>
-        <div class="panel-title" style="margin:0 0 4px;">This Week's Roster</div>
-        <div class="board-context">Use real performance data, mark availability, and select only equipment each technician is qualified to service.</div>
-      </div>
-      <div class="roster-actions">
-        <button class="btn primary" onclick="addTech()">+ Add Tech</button>
-        <button class="btn" id="share-team-btn" onclick="copyTeamSetupLink()">Copy Team Link</button>
-        <button class="btn" onclick="exportRoster()">Export</button>
-        <button class="btn" onclick="document.getElementById('import-file').click()">Import</button>
-        <button class="btn ghost" onclick="loadSample()">Try Demo Data</button>
-        <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importRoster(event)">
-      </div>
-    </div>
-
-    <section class="brand-settings" aria-labelledby="brand-settings-title">
-      <div class="brand-settings-copy">
-        <h2 id="brand-settings-title">Market Branding</h2>
-        <p>Add the market name and logo shown in the header. Copy Team Link packages the branding and roster so teammates can install and keep the setup in their browser.</p>
-      </div>
-      <div class="brand-controls">
-        <div class="brand-field">
-          <label for="market-name-input">Market name</label>
-          <input class="brand-input" id="market-name-input" maxlength="60" placeholder="Example: Phoenix Market" oninput="setMarketName(this.value)">
-        </div>
-        <div class="brand-field">
-          <label for="metric-label-input">Custom 1–5 metric</label>
-          <input class="brand-input" id="metric-label-input" maxlength="30" placeholder="Attitude" oninput="setMetricLabel(this.value)">
-        </div>
-        <div class="logo-controls">
-          <button class="btn" type="button" onclick="document.getElementById('logo-file').click()">Choose Logo</button>
-          <button class="btn ghost" type="button" id="remove-logo-btn" onclick="removeLogo()" hidden>Remove</button>
-          <input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadLogo(event)">
-          <span class="logo-status" id="logo-status">PNG, JPG, or WebP · 1 MB maximum</span>
-        </div>
-      </div>
-    </section>
-
-    <div class="roster-scroll">
-    <table class="roster">
-      <thead>
-        <tr>
-          <th rowspan="2" style="width:42px;">Today</th>
-          <th rowspan="2">Name</th>
-          <th rowspan="2" style="width:145px;">Trade / Role</th>
-          <th rowspan="2" style="width:56px;">Skill</th>
-          <th rowspan="2" id="metric-label-header" style="width:110px;">Attitude</th>
-          <th rowspan="2" style="width:90px;">Zone</th>
-          <th class="grp" colspan="2">Demand</th>
-          <th class="grp" colspan="2">Maintenance</th>
-          <th class="grp" colspan="2">Sales</th>
-          <th rowspan="2">Equipment Specialties</th>
-          <th rowspan="2" style="width:34px;"></th>
-        </tr>
-        <tr>
-          <th class="sub" style="width:62px;">Close %</th>
-          <th class="sub" style="width:78px;">Tkt $</th>
-          <th class="sub" style="width:62px;">Close %</th>
-          <th class="sub" style="width:78px;">Tkt $</th>
-          <th class="sub" style="width:62px;">Close %</th>
-          <th class="sub" style="width:78px;">Tkt $</th>
-        </tr>
-      </thead>
-      <tbody id="roster-body"></tbody>
-    </table>
-    </div>
-  </div>
+<div class="hero-actions">
+<button class="btn ghost" id="copyLink">Copy Team Link</button>
+<button class="btn ghost" id="importTechs">Import Tech List</button>
+<button class="btn primary" id="addTech">+ Add Technician</button>
+<button aria-pressed="false" class="btn ghost customize-button" id="editToggle" type="button">Customize tool</button>
+<input accept=".xlsx,.xls,.csv" hidden="" id="techFile" type="file"/>
 </div>
-
-<div class="bottom-bar">
-  <div class="bottom-quote">
-    "The right tech on the right call isn't luck. <strong>It's a decision.</strong>"
-  </div>
-  <div class="save-note" id="save-note">Private to this browser · Export for backup · No team sync</div>
+</section>
+<div aria-labelledby="importReviewTitle" aria-modal="true" class="import-review" hidden="" id="importReview" role="dialog">
+<section class="import-dialog">
+<h2 id="importReviewTitle">Review technician import</h2>
+<p id="importReportInfo">Check the destination and metric mapping before changing any data.</p>
+<div class="import-panel"><div class="import-grid">
+<label for="importDestination">Destination batting order</label><select id="importDestination"></select>
+<label for="importExisting">Technicians already on this team</label>
+<select id="importExisting"><option value="skip">Skip duplicate names (recommended)</option><option value="update">Update matched KPI fields for duplicates</option></select>
+</div></div>
+<div class="import-panel"><strong>Metric mapping</strong><p>Only exact metric names are mapped automatically. Choose another source column only when its definition genuinely matches the ARMOR KPI. Unmatched fields stay blank.</p><div class="import-grid" id="importMappings"></div></div>
+<div class="import-panel"><label style="display:flex;align-items:center;gap:9px;font-weight:700"><input checked="" id="rememberImportMap" type="checkbox"/> Remember this mapping for this team and report layout</label><p id="savedMappingStatus" style="margin:6px 0 0;color:#64707d;font-size:.85rem">A mapping will be saved only after you approve the import. Changes to the report columns will require a new review.</p></div>
+<div class="import-panel"><strong>Detected technicians</strong><div class="import-preview-list" id="importNames"></div></div>
+<p aria-live="polite" class="import-alert" id="importAlert"></p>
+<div class="import-actions"><button class="btn" id="cancelImport" type="button">Cancel</button><button class="btn primary" id="confirmImport" type="button">Import reviewed data</button></div>
+</section>
 </div>
-
+<nav aria-label="Batting orders" class="switcher" id="teamSwitcher">
+<button aria-selected="false" data-team="selling" type="button">
+          Selling Tech
+        </button>
+<button aria-selected="false" data-team="service" type="button">
+          Service
+        </button>
+<button aria-selected="false" data-team="maintenance" type="button">
+          Maintenance
+        </button>
+<button aria-selected="false" data-team="comfort-advisor" type="button">
+          Mon-Stars
+        </button>
+<button aria-selected="true" data-team="team-mw40k51v-zfu8i" type="button">
+          A-TEAM
+        </button>
+<button class="add-team-button" id="addTeam" type="button">+ Add Team</button></nav>
+<section class="summary" id="summary">
+<article class="summary-card"><span class="label">Top Performer</span><span class="value">—</span></article>
+<article class="summary-card"><span class="label">Team Average</span><span class="value">—</span></article>
+<article class="summary-card"><span class="label">Performance Window</span><span class="value">—</span></article></section>
+<div id="warning"></div>
+<section class="panel">
+<header class="panel-head">
+<div>
+<h2 id="panelTitle">Batting Order</h2>
+<p>Technicians automatically rank by weighted score.</p>
+</div>
+<div class="panel-actions">
+<button class="btn soft small" id="renameTeam">Rename Team</button>
+<button class="btn danger small" id="deleteTeam">Delete Team</button>
+<button class="btn soft small" id="toggleSettings">Targets &amp; Weights</button>
+<button class="btn small" id="resetData">Reset Team</button>
+</div>
+</header>
+<div class="settings" id="settings"></div>
+<div class="leaderboard" id="leaderboard">No technicians yet. Add the first one to begin this batting order.</div>
+</section>
+</main>
+<div class="share-modal" hidden="" id="shareModal">
+<section aria-labelledby="shareTitle" aria-modal="true" class="share-card" role="dialog">
+<h2 id="shareTitle">Team Link Ready</h2>
+<p>Copy this link and send it to the team. It carries the complete market setup.</p>
+<input aria-label="Team Link" class="share-link" id="shareLinkField" readonly=""/>
+<div class="share-actions">
+<button class="btn small" id="closeShare">Close</button>
+<button class="btn primary small" id="copyShare">Copy Link</button>
+</div>
+</section>
+</div>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+<aside aria-label="Batting order editing controls" class="editor-bar" hidden="" id="editorBar">
+<div aria-live="polite" class="editor-message" role="status">
+<strong id="editorStatus">Customization saved in this browser</strong>
+<span>Click outlined wording to edit it. Logo, colors, and labels are under Market settings.</span>
+</div>
+<div class="editor-actions">
+<button id="openCustomizer" type="button">Market settings</button>
+<button id="saveCustomization" type="button">Save draft here</button>
+<button class="editor-primary" id="downloadCustomized" type="button">Download customized file</button>
+<button id="restoreCustomization" type="button">Restore design</button>
+<button id="finishEditing" type="button">Finish</button>
+</div>
+</aside>
+<aside aria-label="Market settings" class="customizer" hidden="" id="customizer">
+<div class="customizer-head">
+<div><h2>Market settings</h2><p>Change the logo, colors, and summary labels.</p></div>
+<button aria-label="Close market settings" class="customizer-close" id="closeCustomizer" type="button">×</button>
+</div>
+<div class="customizer-body">
+<section class="customizer-section">
+<h3>Market logo</h3>
+<p class="help">Use a PNG, JPG, GIF, WebP, or SVG file up to 2 MB. The logo is embedded in downloaded copies.</p>
+<div class="custom-field"><label for="logoFile">Choose logo file</label><input accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" id="logoFile" type="file"/></div>
+<div class="custom-field"><label for="logoAlt">Logo description</label><input id="logoAlt" maxlength="100" type="text" value="Atlantic North HVAC Performance"/></div>
+<button class="btn soft small" id="removeLogo" type="button">Use original ARMOR logo</button>
+</section>
+<section class="customizer-section">
+<h3>Market color scheme</h3>
+<p class="help">Color changes appear immediately.</p>
+<div class="palette-grid">
+<div class="palette-field"><input data-color-var="--navy" id="colorNavy" type="color"/><label for="colorNavy">Primary dark<span>Headings and controls</span></label></div>
+<div class="palette-field"><input data-color-var="--navy-2" id="colorNavy2" type="color"/><label for="colorNavy2">Secondary dark<span>Header gradient</span></label></div>
+<div class="palette-field"><input data-color-var="--orange" id="colorOrange" type="color"/><label for="colorOrange">Market accent<span>Primary actions</span></label></div>
+<div class="palette-field"><input data-color-var="--aqua" id="colorAqua" type="color"/><label for="colorAqua">Light accent<span>Settings and panels</span></label></div>
+<div class="palette-field"><input data-color-var="--cream" id="colorCream" type="color"/><label for="colorCream">Input background<span>Editable values</span></label></div>
+<div class="palette-field"><input data-color-var="--steel" id="colorSteel" type="color"/><label for="colorSteel">Score accent<span>Meters and details</span></label></div>
+</div>
+<button class="btn soft small" id="resetPalette" style="margin-top:12px" type="button">Reset colors</button>
+</section>
+<section class="customizer-section">
+<h3>Display labels</h3>
+<div class="custom-grid">
+<div class="custom-field"><label for="topLabel">Top performer label</label><input id="topLabel" maxlength="60" type="text"/></div>
+<div class="custom-field"><label for="averageLabel">Team average label</label><input id="averageLabel" maxlength="60" type="text"/></div>
+<div class="custom-field"><label for="windowLabel">Performance window label</label><input id="windowLabel" maxlength="60" type="text"/></div>
+</div>
+</section>
+</div>
+<div class="customizer-foot">
+<button class="btn soft small" id="resetLabels" type="button">Reset labels</button>
+<button class="btn primary small" id="applyMarketSettings" type="button">Apply settings</button>
+</div>
+</aside>
+<script id="embeddedCustomization" type="application/json">{"palette":{"--navy":"#112543","--navy-2":"#071527","--orange":"#c45723","--aqua":"#e8f1f7","--cream":"#f5f7fa","--steel":"#465f79"},"logoData":"","logoAlt":"5 Star Call Batting Order","topLabel":"Top Performer","averageLabel":"Team Average","windowLabel":"Performance Window"}</script>
+<script id="embeddedCopy" type="application/json">["5 STAR CALL \u00b7 BATTING ORDER","Batting Order","Right Tech. Right Call. Better Coaching.","Technicians automatically rank by weighted score.","Team Link Ready","Copy this link and send it to the team. It carries the complete market setup."]</script>
+<script id="embeddedState" type="application/json">{"schemaVersion":3,"activeTeam":"service","teamOrder":["selling","service","maintenance","comfort-advisor","team-mw40k51v-zfu8i"],"windowDays":14,"teams":{"selling":{"label":"Selling Tech","metrics":[{"name":"Maintenance Plan Conversion","target":0,"weight":0,"type":"percent"},{"name":"Replacement Lead Conversion","target":0,"weight":0,"type":"percent"},{"name":"Average Ticket","target":0,"weight":0,"type":"currency"},{"name":"5-Star Google Reviews","target":0,"weight":0,"type":"number"},{"name":"IAQ Options per Opportunity","target":0,"weight":0,"type":"decimal"}],"technicians":[]},"service":{"label":"Service","metrics":[{"name":"Mainteny","target":0,"weight":0,"type":"percent"},{"name":"Replacement Lead Conversion","target":0,"weight":0,"type":"percent"},{"name":"Average Ticket","target":0,"weight":0,"type":"currency"},{"name":"5-Star Google Reviews","target":0,"weight":0,"type":"number"},{"name":"IAQ Options per Opportunity","target":0,"weight":0,"type":"decimal"}],"technicians":[]},"maintenance":{"label":"Maintenance","metrics":[{"name":"Maintenance Plan Conversion","target":0,"weight":0,"type":"percent"},{"name":"Replacement Lead Conversion","target":0,"weight":0,"type":"percent"},{"name":"Average Ticket","target":0,"weight":0,"type":"currency"},{"name":"5-Star Google Reviews","target":0,"weight":0,"type":"number"},{"name":"IAQ Options per Opportunity","target":0,"weight":0,"type":"decimal"}],"technicians":[]},"comfort-advisor":{"label":"Mon-Stars","metrics":[{"name":"Converted job average","target":0,"weight":0,"type":"percent"},{"name":"Opportunity conversion rate","target":0,"weight":0,"type":"currency"},{"name":"Total sales","target":0,"weight":0,"type":"percent"},{"name":"Options per opportunity","target":0,"weight":0,"type":"percent"},{"name":"Membership conversion rate","target":0,"weight":0,"type":"number"}],"technicians":[]},"team-mw40k51v-zfu8i":{"label":"A-TEAM","metrics":[{"name":"Maintenance Plan Conversion","target":0,"weight":0,"type":"percent"},{"name":"Replacement Lead Conversion","target":0,"weight":0,"type":"percent"},{"name":"Average Ticket","target":0,"weight":0,"type":"currency"},{"name":"5-Star Google Reviews","target":0,"weight":0,"type":"number"},{"name":"IAQ Options per Opportunity","target":0,"weight":0,"type":"decimal"}],"technicians":[]}}}</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
-/* ══════════════ DATA ══════════════ */
-const TRADES = ['HVAC','Plumbing','Electrical','Drains','Comfort Advisor'];
-const EQUIPMENT = {
-  HVAC:       ['Any', 'AC', 'Furnace', 'Heat Pump', 'Boiler', 'Mini-Split', 'Ductwork'],
-  Plumbing:   ['Any', 'Water Heater', 'Tankless', 'Repipe', 'Sewer', 'Fixtures', 'Sump Pump'],
-  Electrical: ['Any', 'Panel', 'Rewire', 'EV Charger', 'Generator', 'Lighting', 'Troubleshoot'],
-  Drains:     ['Any', 'Mainline', 'Branchline', 'Sewer', 'Sump Pump', 'Camera Inspection', 'Fixture Clog'],
-  'Comfort Advisor': ['Any']
-};
-const ALL_SPECIALTIES = {
-  HVAC:       ['AC','Furnace','Heat Pump','Boiler','Mini-Split','Ductwork'],
-  Plumbing:   ['Water Heater','Tankless','Repipe','Sewer','Fixtures','Sump Pump'],
-  Electrical: ['Panel','Rewire','EV Charger','Generator','Lighting','Troubleshoot'],
-  Drains:     ['Mainline','Branchline','Sewer','Sump Pump','Camera Inspection','Fixture Clog'],
-  'Comfort Advisor': []
-};
-
-/* base weights per call type */
-const PRESETS = {
-  demand:      { closing:18, ticket:15, skill:32, specialty:25, attitude:10 },
-  maintenance: { closing:12, ticket:10, skill:35, specialty:28, attitude:15 }
-};
-const SALES_W    = { closing:35, ticket:30, skill:15, specialty:15, attitude:5 };  /* sales = full opportunity */
-const ADVISOR_W  = { closing:55, ticket:45, skill:0, specialty:0, attitude:0 };     /* advisors = sales results only */
-const WARRANTY_W = { closing:0,  ticket:0,  skill:50, specialty:32, attitude:18 }; /* callback = reliability */
-const OPP_TARGET = { closing:35, ticket:30, skill:15, specialty:15, attitude:5 };  /* age pulls demand/maint toward this */
-const AGE_BLEND  = { new:0, aging:0.45, opp:1.0 };
-const AGE_LABEL  = { new:'0–5 yrs', aging:'6–9 yrs', opp:'10+ yrs' };
-const TYPE_LABEL = { demand:'Demand', sales:'Sales', maintenance:'Maintenance', warranty:'Warranty / Callback' };
-const BENCHMARKS = {
-  HVAC: {
-    demand:{close:40,ticket:2000}, maintenance:{close:45,ticket:750}, sales:{close:45,ticket:7500}
-  },
-  Plumbing: {
-    demand:{close:40,ticket:1400}, maintenance:{close:42,ticket:650}, sales:{close:45,ticket:5500}
-  },
-  Electrical: {
-    demand:{close:40,ticket:1500}, maintenance:{close:42,ticket:650}, sales:{close:45,ticket:6000}
-  },
-  Drains: {
-    demand:{close:40,ticket:850}, maintenance:{close:40,ticket:450}, sales:{close:42,ticket:2500}
-  },
-  'Comfort Advisor': {
-    sales:{close:45,ticket:10000}
-  }
-};
-
-const WEIGHT_KEYS = [
-  ['closing','Close Rate'],
-  ['ticket','Avg Ticket'],
-  ['skill','Skill'],
-  ['specialty','Specialty'],
-  ['attitude','Attitude']
-];
-
-let roster = [];
-let currentTrade = 'HVAC';
-let currentType = 'demand';
-let currentAge = 'opp';
-let weights = {...PRESETS.demand};
-let nextId = 1;
-let marketName = '';
-let marketLogo = '';
-let metricLabel = 'Attitude';
-let customSpecialties = {};
-
-const STORE_KEY = 'rtrc_roster_v4';
-const BRAND_KEY = 'rtrc_branding_v1';
-
-/* ══════════════ PERSISTENCE ══════════════ */
-function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({roster, nextId, customSpecialties})); }
-  catch(e) { document.getElementById('save-note').textContent = 'Session only — saving is blocked here. Use Export to keep it.'; }
-}
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
-      customSpecialties = normalizeCustomSpecialties(saved.customSpecialties);
-      const d = normalizeRosterData(saved,customSpecialties);
-      roster = d.roster;
-      nextId = d.nextId;
-      return true;
-    }
-  } catch(e) {}
-  return false;
-}
-
-function normalizeBranding(data) {
-  const name = typeof data?.marketName === 'string' ? data.marketName.trim().slice(0,60) : '';
-  const label = typeof data?.metricLabel === 'string' && data.metricLabel.trim()
-    ? data.metricLabel.trim().slice(0,30) : 'Attitude';
-  const logo = typeof data?.marketLogo === 'string' &&
-    /^data:image\/(?:png|jpeg|webp);base64,/.test(data.marketLogo) &&
-    data.marketLogo.length <= 1500000 ? data.marketLogo : '';
-  return {marketName:name, marketLogo:logo, metricLabel:label};
-}
-function saveBranding() {
-  try {
-    localStorage.setItem(BRAND_KEY, JSON.stringify({marketName,marketLogo,metricLabel}));
-    return true;
-  } catch(e) {
-    document.getElementById('save-note').textContent = 'Branding could not be saved. Try a smaller logo.';
-    return false;
-  }
-}
-function loadBranding() {
-  try {
-    const raw = localStorage.getItem(BRAND_KEY);
-    if (raw) {
-      const brand = normalizeBranding(JSON.parse(raw));
-      marketName = brand.marketName;
-      marketLogo = brand.marketLogo;
-      metricLabel = brand.metricLabel;
-    }
-  } catch(e) {}
-}
-function updateBranding() {
-  const displayName = marketName || 'Your Market';
-  document.getElementById('market-name-display').textContent = displayName;
-  document.title = marketName ? `${marketName} — Right Tech Right Call` : 'Right Tech Right Call — Dispatch Matrix';
-  document.getElementById('market-name-input').value = marketName;
-  document.getElementById('metric-label-input').value = metricLabel==='Attitude' ? '' : metricLabel;
-  document.getElementById('metric-label-header').textContent = metricLabel;
-  const logo = document.getElementById('market-logo-display');
-  const remove = document.getElementById('remove-logo-btn');
-  const status = document.getElementById('logo-status');
-  if (marketLogo) {
-    logo.src = marketLogo;
-    logo.alt = `${displayName} logo`;
-    logo.hidden = false;
-    remove.hidden = false;
-    status.textContent = 'Logo saved in this browser.';
-  } else {
-    logo.removeAttribute('src');
-    logo.hidden = true;
-    remove.hidden = true;
-    status.textContent = 'PNG, JPG, or WebP · 1 MB maximum';
-  }
-}
-function setMarketName(value) {
-  marketName = String(value || '').trimStart().slice(0,60);
-  saveBranding();
-  updateBranding();
-}
-function setMetricLabel(value) {
-  metricLabel = String(value||'').trimStart().slice(0,30) || 'Attitude';
-  saveBranding();
-  updateBranding();
-  renderWeights();
-  renderRoster();
-  render();
-}
-function uploadLogo(event) {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
-    alert('Please choose a PNG, JPG, or WebP logo.');
-    return;
-  }
-  if (file.size > 1024 * 1024) {
-    alert('That logo is larger than 1 MB. Please use a smaller image.');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const previousLogo = marketLogo;
-    marketLogo = String(reader.result || '');
-    if (!saveBranding()) marketLogo = previousLogo;
-    updateBranding();
-  };
-  reader.onerror = () => alert('The logo could not be read.');
-  reader.readAsDataURL(file);
-}
-function removeLogo() {
-  marketLogo = '';
-  saveBranding();
-  updateBranding();
-}
-
-function normalizeCustomSpecialties(data) {
-  const cleaned={};
-  TRADES.forEach(trade=>{
-    const builtIns=ALL_SPECIALTIES[trade]||[];
-    const values=data && Array.isArray(data[trade]) ? data[trade] : [];
-    cleaned[trade]=[];
-    values.forEach(value=>{
-      const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,40);
-      if (!name || builtIns.some(x=>x.toLowerCase()===name.toLowerCase()) ||
-          cleaned[trade].some(x=>x.toLowerCase()===name.toLowerCase())) return;
-      cleaned[trade].push(name);
-    });
-  });
-  return cleaned;
-}
-function specialtiesForTrade(trade,customMap=customSpecialties) {
-  return [...(ALL_SPECIALTIES[trade]||[]),...((customMap&&customMap[trade])||[])];
-}
-function equipmentForTrade(trade) {
-  const base=EQUIPMENT[trade]||['Any'];
-  return [...base,...specialtiesForTrade(trade).filter(s=>!base.includes(s))];
-}
-function displayWeightLabel(key,fallback) {
-  return key==='attitude' ? metricLabel : fallback;
-}
-
-function normalizeRosterData(data,customMap=customSpecialties) {
-  if (!data || !Array.isArray(data.roster)) throw new Error('Roster data is missing.');
-  const usedIds = new Set();
-  let generatedId = 1;
-  const zones = ['North','South','East','West','Central'];
-  const cleaned = data.roster.map(raw => {
-    if (!raw || typeof raw !== 'object') throw new Error('A technician entry is invalid.');
-    while (usedIds.has(generatedId)) generatedId++;
-    let id = Number.isInteger(raw.id) && raw.id > 0 && !usedIds.has(raw.id) ? raw.id : generatedId;
-    usedIds.add(id);
-    generatedId = Math.max(generatedId, id + 1);
-    const trade = TRADES.includes(raw.trade) ? raw.trade : 'HVAC';
-    const allowedSpecialties=specialtiesForTrade(trade,customMap);
-    const specialties = Array.isArray(raw.specialties)
-      ? [...new Set(raw.specialties.filter(s => allowedSpecialties.includes(s)))]
-      : [];
-    return {
-      id,
-      name: String(raw.name == null ? 'New Tech' : raw.name).slice(0, 100),
-      trade,
-      skill: clampInt(raw.skill, 1, 5),
-      attitude: clampInt(raw.attitude, 1, 5),
-      zone: zones.includes(raw.zone) ? raw.zone : 'Central',
-      specialties,
-      dClose: clampInt(raw.dClose, 0, 100),
-      dTicket: clampInt(raw.dTicket, 0, 999999),
-      mClose: clampInt(raw.mClose, 0, 100),
-      mTicket: clampInt(raw.mTicket, 0, 999999),
-      sClose: clampInt(raw.sClose, 0, 100),
-      sTicket: clampInt(raw.sTicket, 0, 999999),
-      working: raw.working !== false
+    const STORAGE_KEY = "hvac-performance-batting-order-v3";
+    const CUSTOMIZATION_KEY = "hvac-performance-batting-order-customization-v1";
+    const COPY_KEY = "hvac-performance-batting-order-copy-v1";
+    const clone = value => JSON.parse(JSON.stringify(value));
+    const DEFAULT_CUSTOMIZATION = {
+      palette: {
+        "--navy": "#080b10",
+        "--navy-2": "#1a2230",
+        "--orange": "#8f1f2d",
+        "--aqua": "#eef2f5",
+        "--cream": "#f4f5f6",
+        "--steel": "#47515f"
+      },
+      logoData: "",
+      logoAlt: "Atlantic North HVAC Performance",
+      topLabel: "Top Performer",
+      averageLabel: "Team Average",
+      windowLabel: "Performance Window"
     };
-  });
-  const maxId = cleaned.reduce((max, tech) => Math.max(max, tech.id), 0);
-  const requestedNextId = Number.isInteger(data.nextId) ? data.nextId : 0;
-  return { roster: cleaned, nextId: Math.max(1, maxId + 1, requestedNextId) };
-}
 
-/* ══════════════ TEAM LINK SHARING ══════════════ */
-function compactRosterForSharing() {
-  return roster.map(t=>[
-    t.id,t.name,t.trade,t.skill,t.attitude,t.zone,t.specialties,
-    t.dClose,t.dTicket,t.mClose,t.mTicket,t.sClose,t.sTicket,t.working?1:0
-  ]);
-}
-function inflateSharedRoster(rows) {
-  if (!Array.isArray(rows)) throw new Error('Invalid shared roster.');
-  return rows.map((row,index)=>{
-    if (!Array.isArray(row) || row.length<14) throw new Error('Invalid shared technician.');
-    return {
-      id:Number(row[0])||index+1, name:String(row[1]||'New Tech'), trade:String(row[2]||'HVAC'),
-      skill:Number(row[3]), attitude:Number(row[4]), zone:String(row[5]||'Central'),
-      specialties:Array.isArray(row[6])?row[6]:[],
-      dClose:Number(row[7]), dTicket:Number(row[8]), mClose:Number(row[9]), mTicket:Number(row[10]),
-      sClose:Number(row[11]), sTicket:Number(row[12]), working:row[13]!==0
-    };
-  });
-}
-function compactLogoForSharing(dataUrl) {
-  if (!dataUrl) return Promise.resolve('');
-  return new Promise(resolve=>{
-    const image=new Image();
-    image.onload=()=>{
+    function embeddedJson(id, fallback = null) {
       try {
-        const max=180;
-        const scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        const compact=canvas.toDataURL('image/webp',0.78);
-        resolve(compact.length<=90000?compact:'');
-      } catch(e) { resolve(''); }
-    };
-    image.onerror=()=>resolve('');
-    image.src=dataUrl;
-  });
-}
-async function copyTeamSetupLink() {
-  const button=document.getElementById('share-team-btn');
-  const original=button.textContent;
-  try {
-    if (location.protocol==='file:') throw new Error('Open the hosted version before copying a Team Link.');
-    const sharedLogo=await compactLogoForSharing(marketLogo);
-    const data={v:2,r:compactRosterForSharing(),k:marketName,l:sharedLogo,m:metricLabel,x:customSpecialties};
-    const payload=await encodeSharedSetup(JSON.stringify(data));
-    const url=location.href.split('#')[0]+'#market-setup='+payload;
-    if (url.length>100000) throw new Error('This roster is too large for a reliable Team Link. Use Export instead.');
-    await copyText(url);
-    button.textContent='Team Link Copied';
-    setTimeout(()=>button.textContent=original,2200);
-    if (marketLogo && !sharedLogo) alert('The Team Link was copied, but the logo was too large to include. The roster and market name are included.');
-  } catch(error) {
-    alert(error.message||'Could not copy the Team Link.');
-  }
-}
-async function readSharedSetupFromUrl() {
-  if (!location.hash.includes('market-setup=')) return null;
-  try {
-    let raw=location.hash.slice(location.hash.indexOf('market-setup=')+'market-setup='.length);
-    try { raw=decodeURIComponent(raw); } catch(e) {}
-    raw=raw.replace(/\s+/g,'');
-    const match=raw.match(/^([gr]\.[A-Za-z0-9_-]+)/);
-    if (!match) throw new Error('Invalid setup link.');
-    const data=JSON.parse(await decodeSharedSetup(match[1]));
-    if (!data || (data.v!==1 && data.v!==2) || !Array.isArray(data.r)) throw new Error('Invalid setup data.');
-    const sharedCustomSpecialties=normalizeCustomSpecialties(data.x);
-    const normalizedRoster=normalizeRosterData({roster:inflateSharedRoster(data.r)},sharedCustomSpecialties);
-    const normalizedBrand=normalizeBranding({marketName:data.k,marketLogo:data.l,metricLabel:data.m});
-    return {
-      roster:normalizedRoster.roster, nextId:normalizedRoster.nextId,
-      marketName:normalizedBrand.marketName, marketLogo:normalizedBrand.marketLogo,
-      metricLabel:normalizedBrand.metricLabel, customSpecialties:sharedCustomSpecialties
-    };
-  } catch(error) {
-    alert('This Team Link is damaged or incomplete. Your saved setup will be used instead.');
-    return null;
-  }
-}
-async function encodeSharedSetup(text) {
-  const bytes=new TextEncoder().encode(text);
-  if (typeof CompressionStream==='function') {
-    const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
-    return 'g.'+bytesToBase64Url(new Uint8Array(await new Response(stream).arrayBuffer()));
-  }
-  return 'r.'+bytesToBase64Url(bytes);
-}
-async function decodeSharedSetup(payload) {
-  const mode=payload.slice(0,2);
-  const bytes=base64UrlToBytes(payload.slice(2));
-  if (mode==='g.') {
-    if (typeof DecompressionStream!=='function') throw new Error('Compressed links are not supported.');
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new TextDecoder().decode(await new Response(stream).arrayBuffer());
-  }
-  if (mode==='r.') return new TextDecoder().decode(bytes);
-  throw new Error('Unknown setup format.');
-}
-function bytesToBase64Url(bytes) {
-  let binary='';
-  for (let i=0;i<bytes.length;i+=0x8000)
-    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
-  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');
-}
-function base64UrlToBytes(value) {
-  const padded=value.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((value.length+3)%4);
-  const binary=atob(padded);
-  const bytes=new Uint8Array(binary.length);
-  for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-  return bytes;
-}
-async function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    try { await navigator.clipboard.writeText(text); return; } catch(e) {}
-  }
-  const area=document.createElement('textarea');
-  area.value=text; area.style.position='fixed'; area.style.opacity='0';
-  document.body.appendChild(area); area.select();
-  if (!document.execCommand('copy')) throw new Error('Copy failed.');
-  area.remove();
-}
-
-/* ══════════════ SAMPLE DATA ══════════════ */
-/* d=demand, m=maintenance, s=sales : Close% / Ticket$ */
-function sampleRoster() {
-  return [
-    {id:1, name:'Marcus Hill',   trade:'HVAC', skill:5, attitude:5, zone:'North',   specialties:['Heat Pump','AC','Furnace'],
-      dClose:55,dTicket:2800, mClose:60,mTicket:900, sClose:68,sTicket:11000, working:true},
-    {id:2, name:'Dee Ramirez',   trade:'HVAC', skill:4, attitude:5, zone:'Central', specialties:['Boiler','Furnace'],
-      dClose:38,dTicket:1900, mClose:66,mTicket:1200, sClose:50,sTicket:7000, working:true},
-    {id:3, name:'Tyler Boone',   trade:'HVAC', skill:3, attitude:4, zone:'South',   specialties:['AC','Mini-Split'],
-      dClose:44,dTicket:1700, mClose:30,mTicket:500, sClose:28,sTicket:4500, working:true},
-    {id:4, name:'Sam Whitfield', trade:'HVAC', skill:2, attitude:3, zone:'North',   specialties:['AC'],
-      dClose:22,dTicket:1100, mClose:18,mTicket:300, sClose:15,sTicket:3000, working:true},
-    {id:5, name:'Priya Nadeau',  trade:'Plumbing', skill:5, attitude:4, zone:'West', specialties:['Water Heater','Repipe','Tankless'],
-      dClose:48,dTicket:1600, mClose:52,mTicket:800, sClose:58,sTicket:6000, working:true},
-    {id:6, name:'Carl Jensen',   trade:'Plumbing', skill:3, attitude:5, zone:'East', specialties:['Sewer','Fixtures','Sump Pump'],
-      dClose:30,dTicket:1200, mClose:40,mTicket:600, sClose:25,sTicket:3500, working:true},
-    {id:7, name:'Andre Cole',    trade:'Electrical', skill:5, attitude:4, zone:'Central', specialties:['Panel','Generator','Rewire'],
-      dClose:45,dTicket:1800, mClose:40,mTicket:700, sClose:55,sTicket:7500, working:true},
-    {id:8, name:'Jess Tran',     trade:'Electrical', skill:3, attitude:5, zone:'South', specialties:['Lighting','Troubleshoot','EV Charger'],
-      dClose:35,dTicket:1300, mClose:44,mTicket:600, sClose:30,sTicket:4000, working:true},
-    {id:9, name:'Luis Ortega',   trade:'Drains', skill:4, attitude:5, zone:'West', specialties:['Mainline','Branchline','Camera Inspection'],
-      dClose:42,dTicket:900, mClose:38,mTicket:500, sClose:40,sTicket:2600, working:true},
-    {id:10,name:'Bree Hammond',  trade:'Drains', skill:2, attitude:4, zone:'East', specialties:['Fixture Clog','Branchline'],
-      dClose:25,dTicket:600, mClose:20,mTicket:300, sClose:18,sTicket:1500, working:true},
-    {id:11,name:'Jordan Ellis', trade:'Comfort Advisor', skill:3, attitude:4, zone:'North', specialties:[],
-      dClose:0,dTicket:0, mClose:0,mTicket:0, sClose:52,sTicket:12400, working:true},
-    {id:12,name:'Taylor Brooks', trade:'Comfort Advisor', skill:3, attitude:4, zone:'South', specialties:[],
-      dClose:0,dTicket:0, mClose:0,mTicket:0, sClose:43,sTicket:10800, working:true}
-  ];
-}
-function loadSample() {
-  if (roster.length && !confirm('Replace the current roster with the sample crew?')) return;
-  roster = sampleRoster(); nextId = 13; save(); renderRoster(); render();
-}
-
-/* ══════════════ SCREENS ══════════════ */
-function showScreen(s) {
-  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
-  document.getElementById('screen-'+s).classList.add('active');
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.getElementById('tab-'+s).classList.add('active');
-  if (s==='dispatch') render();
-}
-
-/* ══════════════ SETUP CONTROLS ══════════════ */
-function setTrade(el) {
-  document.querySelectorAll('#trade-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
-  el.classList.add('active');
-  el.setAttribute('aria-pressed','true');
-  currentTrade = el.dataset.trade;
-  syncTradeRules();
-  populateEquipment();
-  updateAgeState();
-  loadComputedPreset();
-}
-function syncTradeRules() {
-  const advisor = currentTrade==='Comfort Advisor';
-  if (advisor) currentType='sales';
-  document.getElementById('age-group').hidden = advisor;
-  document.getElementById('equipment-group').hidden = advisor;
-  document.getElementById('calltype-desc').textContent = advisor
-    ? 'Comfort Advisors are ranked on sales close rate and average ticket only.'
-    : "Picks which of the tech's numbers count, and sets the weights.";
-  document.querySelectorAll('#calltype-pills .pill').forEach(p=>{
-    const blocked = advisor && p.dataset.type!=='sales';
-    p.disabled = blocked;
-    p.classList.toggle('muted', blocked);
-    const active = p.dataset.type===currentType;
-    p.classList.toggle('active', active);
-    p.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-}
-function populateEquipment() {
-  const sel = document.getElementById('equipment');
-  sel.innerHTML = '';
-  equipmentForTrade(currentTrade).forEach(e=>{
-    const o = document.createElement('option'); o.value = e; o.textContent = e; sel.appendChild(o);
-  });
-}
-function setCallType(el) {
-  if (currentTrade==='Comfort Advisor' && el.dataset.type!=='sales') return;
-  document.querySelectorAll('#calltype-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
-  el.classList.add('active');
-  el.setAttribute('aria-pressed','true');
-  currentType = el.dataset.type;
-  updateAgeState();
-  loadComputedPreset();
-}
-function setAge(el) {
-  document.querySelectorAll('#age-pills .pill').forEach(p=>{ p.classList.remove('active'); p.setAttribute('aria-pressed','false'); });
-  el.classList.add('active');
-  el.setAttribute('aria-pressed','true');
-  currentAge = el.dataset.age;
-  loadComputedPreset();
-}
-/* gray out age when it doesn't drive the math, and set the note */
-function updateAgeState() {
-  const muted = (currentType==='sales' || currentType==='warranty');
-  document.querySelectorAll('#age-pills .pill').forEach(p=>{ p.classList.toggle('muted', muted); p.disabled = muted; });
-  const note = document.getElementById('age-note');
-  if (currentType==='sales')      note.innerHTML = 'Sales is already the opportunity. Age does not change the math here.';
-  else if (currentType==='warranty') note.innerHTML = 'A callback is a fix. Age and closing do not apply.';
-  else note.innerHTML = 'Older systems pull the weights toward your closers. <b>10+ pulls hardest.</b>';
-}
-function computePreset() {
-  if (currentTrade==='Comfort Advisor') return {...ADVISOR_W};
-  if (currentType==='sales')    return {...SALES_W};
-  if (currentType==='warranty') return {...WARRANTY_W};
-  const base = PRESETS[currentType];
-  const f = AGE_BLEND[currentAge];
-  let w = {}; let sum = 0;
-  WEIGHT_KEYS.forEach(([k])=>{ w[k] = Math.round(base[k]*(1-f) + OPP_TARGET[k]*f); sum += w[k]; });
-  const diff = 100 - sum;
-  if (diff !== 0) { let big=WEIGHT_KEYS[0][0]; WEIGHT_KEYS.forEach(([k])=>{ if(w[k]>w[big])big=k; }); w[big]+=diff; }
-  return w;
-}
-function loadComputedPreset() { weights = computePreset(); renderWeights(); render(); }
-
-/* ══════════════ WEIGHTS UI ══════════════ */
-function renderWeights() {
-  const c = document.getElementById('weights');
-  c.innerHTML = '';
-  const visibleKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
-  visibleKeys.forEach(([key,label])=>{
-    label=displayWeightLabel(key,label);
-    const row = document.createElement('div'); row.className='weight-row';
-    row.innerHTML = `
-      <span class="weight-name">${label}</span>
-      <input type="range" class="weight-slider" min="0" max="60" value="${weights[key]}" data-key="${key}" aria-label="${label} weight" oninput="onWeight(this)">
-      <span class="weight-val" id="wv-${key}">${weights[key]}</span>`;
-    c.appendChild(row);
-  });
-  updateWeightTotal();
-}
-function onWeight(el) {
-  weights[el.dataset.key] = parseInt(el.value);
-  document.getElementById('wv-'+el.dataset.key).textContent = el.value;
-  updateWeightTotal(); render();
-}
-function updateWeightTotal() {
-  const total = WEIGHT_KEYS.reduce((s,[k])=>s+weights[k],0);
-  const el = document.getElementById('weights-total');
-  el.textContent = total;
-  el.className = 'weights-total ' + (total===100 ? 'ok' : 'off');
-}
-
-/* ══════════════ METRICS BY CALL TYPE ══════════════ */
-function metricsFor(tech) {
-  if (currentType==='demand')      return {close:tech.dClose, ticket:tech.dTicket};
-  if (currentType==='maintenance') return {close:tech.mClose, ticket:tech.mTicket};
-  if (currentType==='sales')       return {close:tech.sClose, ticket:tech.sTicket};
-  return {close:0, ticket:0}; // warranty
-}
-
-/* ══════════════ SCORING ══════════════ */
-function benchmarkFor() {
-  return currentType==='warranty' ? {close:0,ticket:0} : BENCHMARKS[currentTrade][currentType];
-}
-function benchmarkScore(value, target) {
-  return target > 0 ? Math.min(100, (value / target) * 80) : 0;
-}
-function qualificationFor(tech, equipment) {
-  if (currentTrade==='Comfort Advisor') return [];
-  const reasons = [];
-  if (equipment && equipment!=='Any' && !tech.specialties.includes(equipment))
-    reasons.push(`not qualified for ${equipment}`);
-  const opportunity = currentType==='sales' ||
-    (currentType!=='warranty' && currentAge==='opp');
-  if (opportunity && tech.skill < 3) reasons.push('below opportunity skill minimum');
-  if (currentType==='warranty' && tech.skill < 3) reasons.push('below callback skill minimum');
-  return reasons;
-}
-function fitLabel(score) {
-  if (score >= 85) return 'Best fit';
-  if (score >= 70) return 'Strong fit';
-  if (score >= 55) return 'Good fit';
-  return 'Backup';
-}
-function scoreTech(tech, ctx) {
-  const totalW = WEIGHT_KEYS.reduce((s,[k])=>s+weights[k],0) || 1;
-  const m = metricsFor(tech);
-  const closingScore = benchmarkScore(m.close, ctx.benchmark.close);
-  const ticketScore  = benchmarkScore(m.ticket, ctx.benchmark.ticket);
-  const skillScore   = (tech.skill/5)*100;
-  const specialtyScore = (ctx.equipment==='Any' || !ctx.equipment) ? 80 : 100;
-  const attitudeScore = (tech.attitude/5)*100;
-
-  const components = {
-    closing: closingScore, ticket: ticketScore, skill: skillScore,
-    specialty: specialtyScore, attitude: attitudeScore
-  };
-  const contributions = {};
-  WEIGHT_KEYS.forEach(([key]) => {
-    contributions[key] = components[key] * weights[key] / totalW;
-  });
-  const score = WEIGHT_KEYS.reduce((sum,[key])=>sum+contributions[key],0);
-  return {score, m, components, contributions};
-}
-
-function reasonFor(tech, sc, ctx) {
-  const bits = [];
-  const m = sc.m;
-  if (ctx.equipment && ctx.equipment!=='Any' && tech.specialties.includes(ctx.equipment))
-    bits.push(`${ctx.equipment} specialist`);
-  if (currentType==='warranty') {
-    if (tech.skill===5) bits.push('skill 5');
-    if (tech.attitude>=4) bits.push('reliable hands');
-  } else {
-    if (m.close>=ctx.benchmark.close) bits.push(`above ${currentType} close benchmark`);
-    if (m.ticket>=ctx.benchmark.ticket) bits.push(`above ${currentType} ticket benchmark`);
-    if (tech.skill===5 && currentTrade!=='Comfort Advisor') bits.push('skill 5');
-  }
-  if (!bits.length) bits.push(currentTrade==='Comfort Advisor' ? 'sales performance fit' : 'solid all-around fit');
-  let txt = bits.slice(0,3).join(', ');
-  return txt.charAt(0).toUpperCase()+txt.slice(1)+'.';
-}
-
-/* ══════════════ OPPORTUNITY BANNER ══════════════ */
-function updateBanner() {
-  const banner = document.getElementById('hv-banner');
-  const isReplacementOpportunity =
-    currentType !== 'warranty' && (currentType === 'sales' || currentAge === 'opp');
-  banner.classList.toggle('show', isReplacementOpportunity);
-}
-
-/* ══════════════ RENDER BOARD ══════════════ */
-function render() {
-  updateBanner();
-  const equip = document.getElementById('equipment').value;
-  const callZone = document.getElementById('zone').value;
-
-  const working = roster.filter(t=>t.working && t.trade===currentTrade);
-  const ctx = { equipment: equip, benchmark: benchmarkFor() };
-  const qualified = [];
-  const blocked = [];
-  working.forEach(tech => {
-    const reasons = qualificationFor(tech, equip);
-    if (reasons.length) blocked.push({tech,reasons});
-    else qualified.push(tech);
-  });
-
-  const modelNote = document.getElementById('model-note');
-  if (currentTrade==='Comfort Advisor') {
-    modelNote.innerHTML = `<b>Sales-only ranking:</b> ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} average ticket. No other factors are used.`;
-  } else if (currentType==='warranty') {
-    modelNote.innerHTML = `<b>Qualification first.</b> Callback rankings use skill, equipment qualification, and ${escapeHtml(metricLabel.toLowerCase())}. Sales metrics are ignored.`;
-  } else {
-    modelNote.innerHTML = `<b>Stable benchmark:</b> ${currentTrade} ${TYPE_LABEL[currentType].toLowerCase()} · ${ctx.benchmark.close}% close · $${ctx.benchmark.ticket.toLocaleString()} ticket. Meeting benchmark earns 80/100 for that factor.`;
-  }
-
-  const ageBit = (currentType==='sales'||currentType==='warranty') ? '' : ` · ${AGE_LABEL[currentAge]}`;
-  const equipmentBit = currentTrade==='Comfort Advisor' ? '' : ` · ${equip}`;
-  document.getElementById('board-context').innerHTML =
-    `<b>${currentTrade}</b> · ${TYPE_LABEL[currentType]}${ageBit}${equipmentBit} · ${qualified.length} available`;
-
-  const board = document.getElementById('batting-order');
-  if (!roster.length) {
-    board.innerHTML = `<div class="empty-state"><div class="big">Build your roster</div>
-      <div>Add your real crew or load clearly labeled demo data to explore the tool.</div>
-      <div class="empty-actions">
-        <button class="btn primary" onclick="showScreen('roster');addTech()">Add first technician</button>
-        <button class="btn" onclick="loadSample()">Try demo data</button>
-      </div></div>`;
-    return;
-  }
-  if (!working.length) {
-    const roleName = currentTrade==='Comfort Advisor' ? 'comfort advisors' : `${currentTrade} techs`;
-    board.innerHTML = `<div class="empty-state"><div class="big">No ${roleName} working</div>
-      <div>Head to the Roster tab, add your crew, and check who's in today.</div></div>`;
-    return;
-  }
-  if (!qualified.length) {
-    board.innerHTML = `<div class="empty-state"><div class="big">No qualified match</div>
-      <div>${blocked.length} working tech${blocked.length!==1?'s are':' is'} excluded by equipment qualification or the minimum skill rule.</div>
-      <div class="empty-actions"><button class="btn" onclick="showScreen('roster')">Review roster</button></div></div>`;
-    return;
-  }
-
-  let ranked = qualified
-    .map(t=>{
-      const scored = scoreTech(t, ctx);
-      const zoneBoost = callZone && t.zone===callZone ? 2 : 0;
-      return {tech:t, ...scored, zoneBoost, rankScore:scored.score+zoneBoost};
-    })
-    .sort((a,b)=> b.rankScore - a.rankScore);
-
-  const blockedNote = blocked.length
-    ? `<div class="qualification-note"><b>${blocked.length} working tech${blocked.length!==1?'s':''} excluded:</b> ${blocked.map(x=>`${escapeHtml(x.tech.name)} (${escapeHtml(x.reasons.join(', '))})`).join('; ')}.</div>`
-    : '';
-  board.innerHTML = blockedNote + ranked.map((r,i)=>{
-    const t = r.tech;
-    const rank = i+1;
-    const reason = reasonFor(t, r, ctx);
-    const specMatch = equip!=='Any' && equip && t.specialties.includes(equip);
-    const breakdownKeys = currentTrade==='Comfort Advisor' ? WEIGHT_KEYS.slice(0,2) : WEIGHT_KEYS;
-    const breakdown = breakdownKeys.map(([key,label]) =>
-      `<span class="breakdown-item">${escapeHtml(displayWeightLabel(key,label))}<b>${r.contributions[key].toFixed(1)} pts</b></span>`
-    ).join('');
-    let metricChips;
-    if (currentType==='warranty') {
-      metricChips = `<span class="chip">Skill <b>${t.skill}/5</b></span><span class="chip">${escapeHtml(metricLabel)} <b>${t.attitude}/5</b></span>`;
-    } else {
-      metricChips = `<span class="chip">${TYPE_LABEL[currentType]} close <b>${r.m.close}%</b></span>`+
-                    `<span class="chip">Tkt <b>$${r.m.ticket.toLocaleString()}</b></span>`+
-                    (currentTrade==='Comfort Advisor' ? '' : `<span class="chip">Skill <b>${t.skill}/5</b></span>`);
+        return JSON.parse(document.getElementById(id)?.textContent || "null") || fallback;
+      } catch (_) {
+        return fallback;
+      }
     }
-    return `
-    <div class="tech-card ${rank===1?'rank-1':''}" style="animation-delay:${i*0.04}s">
-      <div class="tech-rank">${rank}</div>
-      <div>
-        <div class="tech-name">${escapeHtml(t.name)}
-          ${rank===1?`<span class="send-tag">Send This ${currentTrade==='Comfort Advisor'?'Advisor':'Tech'}</span>`:''}
-          <span class="trade-tag">${t.trade}</span>
-        </div>
-        <div class="tech-reason">${reason}${r.zoneBoost?' <span style="color:var(--steel)">· zone preference +2</span>':''}</div>
-        <div class="tech-chips">
-          ${metricChips}
-          ${specMatch?`<span class="chip"><b>${equip}</b> ✓</span>`:''}
-        </div>
-        <details class="score-details">
-          <summary>Why this ranking</summary>
-          <div class="breakdown">${breakdown}</div>
-        </details>
-      </div>
-      <div class="tech-score-wrap">
-        <div><div class="fit-label">${fitLabel(r.score)}</div><div class="fit-score">${Math.round(r.score)} / 100 calibrated score</div></div>
-        <div class="score-bar"><i style="width:${Math.min(100,r.score)}%"></i></div>
-      </div>
-    </div>`;
-  }).join('');
-}
 
-/* ══════════════ ROSTER UI ══════════════ */
-function renderRoster() {
-  const body = document.getElementById('roster-body');
-  if (!roster.length) {
-    body.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:40px;color:var(--mid)">
-      No techs yet. Hit <b style="color:var(--white)">+ Add Tech</b> or <b style="color:var(--white)">Load Sample</b> to see it work.</td></tr>`;
-    return;
-  }
-  body.innerHTML = roster.map(t=>{
-    const isAdvisor = t.trade==='Comfort Advisor';
-    const specs = specialtiesForTrade(t.trade).map(s=>{
-      const on = t.specialties.includes(s);
-      return `<button type="button" class="spec-tag ${on?'':'off'}" aria-pressed="${on}" onclick="toggleSpec(${t.id}, this.dataset.s)" data-s="${escapeHtml(s)}">${escapeHtml(s)}</button>`;
-    }).join('') + (isAdvisor ? '' : `<button type="button" class="spec-tag off" onclick="addCustomSpecialty(${t.id})">+ Add</button>`);
-    const num = (field,val,max,label,enabled=true)=> enabled
-      ? `<input class="ti center tiny" type="number" min="0" max="${max}" value="${val}" aria-label="${label} for ${escapeHtml(t.name)}" onchange="setField(${t.id},'${field}',clampInt(this.value,0,${max}))">`
-      : '<span class="na-value" aria-label="Not applicable">—</span>';
-    return `
-    <tr class="${t.working?'':'off-today'}">
-      <td style="text-align:center"><input type="checkbox" class="work-toggle" aria-label="${escapeHtml(t.name)} is working today" ${t.working?'checked':''} onchange="setField(${t.id},'working',this.checked)"></td>
-      <td><input class="ti row-name" aria-label="Team member name" value="${escapeHtml(t.name)}" onchange="setField(${t.id},'name',this.value)"></td>
-      <td><select class="ti" aria-label="Trade for ${escapeHtml(t.name)}" onchange="setTradeField(${t.id},this.value)">
-        ${TRADES.map(tr=>`<option ${t.trade===tr?'selected':''}>${tr}</option>`).join('')}
-      </select></td>
-      <td>${num('skill',t.skill,5,'Skill',!isAdvisor)}</td>
-      <td>${num('attitude',t.attitude,5,metricLabel,!isAdvisor)}</td>
-      <td><select class="ti" aria-label="Zone for ${escapeHtml(t.name)}" onchange="setField(${t.id},'zone',this.value)">
-        ${['North','South','East','West','Central'].map(z=>`<option ${t.zone===z?'selected':''}>${z}</option>`).join('')}
-      </select></td>
-      <td>${num('dClose',t.dClose,100,'Demand close rate',!isAdvisor)}</td>
-      <td>${num('dTicket',t.dTicket,999999,'Demand ticket',!isAdvisor)}</td>
-      <td>${num('mClose',t.mClose,100,'Maintenance close rate',!isAdvisor)}</td>
-      <td>${num('mTicket',t.mTicket,999999,'Maintenance ticket',!isAdvisor)}</td>
-      <td>${num('sClose',t.sClose,100,'Sales close rate')}</td>
-      <td>${num('sTicket',t.sTicket,999999,'Sales ticket')}</td>
-      <td class="spec-cell"><div class="spec-tags">${isAdvisor?'<span class="na-value">Sales only</span>':specs}</div></td>
-      <td><button class="del-btn" onclick="delTech(${t.id})" title="Remove">×</button></td>
-    </tr>`;
-  }).join('');
-}
-function escapeHtml(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function clampInt(v,min,max){v=parseInt(v)||0;return Math.max(min,Math.min(max,v));}
-
-function setField(id,field,val){
-  const t=roster.find(x=>x.id===id);
-  if(t){ if(field==='skill'||field==='attitude')val=Math.max(1,Math.min(5,val||1)); t[field]=val; save(); if(field==='working')renderRoster(); }
-  render();
-}
-function setTradeField(id,val){ const t=roster.find(x=>x.id===id); if(t){t.trade=val; t.specialties=t.specialties.filter(s=>specialtiesForTrade(val).includes(s)); save(); renderRoster(); render();} }
-function toggleSpec(id,spec){ const t=roster.find(x=>x.id===id); if(!t)return; const i=t.specialties.indexOf(spec); if(i>=0)t.specialties.splice(i,1); else t.specialties.push(spec); save(); renderRoster(); render(); }
-function addCustomSpecialty(id){
-  const t=roster.find(x=>x.id===id);
-  if(!t || t.trade==='Comfort Advisor')return;
-  const entered=prompt(`Add an equipment specialty for ${t.trade}:`);
-  if(entered===null)return;
-  const name=String(entered).trim().replace(/\s+/g,' ').slice(0,40);
-  if(!name){alert('Enter a specialty name.');return;}
-  const existing=specialtiesForTrade(t.trade).find(s=>s.toLowerCase()===name.toLowerCase());
-  const finalName=existing||name;
-  if(!existing){
-    if(!customSpecialties[t.trade])customSpecialties[t.trade]=[];
-    customSpecialties[t.trade].push(finalName);
-  }
-  if(!t.specialties.includes(finalName))t.specialties.push(finalName);
-  save();
-  populateEquipment();
-  renderRoster();
-  render();
-}
-function addTech(){
-  const advisor=currentTrade==='Comfort Advisor';
-  roster.push({id:nextId++, name:advisor?'New Advisor':'New Tech', trade:currentTrade, skill:3, attitude:4, zone:'Central', specialties:[],
-    dClose:advisor?0:30,dTicket:advisor?0:1500, mClose:advisor?0:30,mTicket:advisor?0:500,
-    sClose:30,sTicket:advisor?10000:4000, working:true});
-  save(); renderRoster(); render();
-}
-function delTech(id){ const t=roster.find(x=>x.id===id); if(t&&confirm(`Remove ${t.name}?`)){ roster=roster.filter(x=>x.id!==id); save(); renderRoster(); render(); } }
-
-/* ══════════════ EXPORT / IMPORT ══════════════ */
-function exportRoster(){
-  const branding = {marketName,marketLogo,metricLabel};
-  const blob = new Blob([JSON.stringify({roster,nextId,customSpecialties,branding},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='right-tech-right-call-roster.json'; a.click(); URL.revokeObjectURL(a.href);
-}
-function importRoster(e){
-  const f=e.target.files[0]; if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{ try{
-    const raw=JSON.parse(r.result);
-    customSpecialties=normalizeCustomSpecialties(raw.customSpecialties);
-    const d=normalizeRosterData(raw,customSpecialties);
-    roster=d.roster; nextId=d.nextId;
-    if(raw.branding){
-      const brand=normalizeBranding(raw.branding);
-      marketName=brand.marketName; marketLogo=brand.marketLogo; metricLabel=brand.metricLabel;
-      saveBranding(); updateBranding();
+    function loadCustomization() {
+      const embedded = embeddedJson("embeddedCustomization", {});
+      try {
+        return { ...clone(DEFAULT_CUSTOMIZATION), ...embedded, ...JSON.parse(localStorage.getItem(CUSTOMIZATION_KEY) || "null") };
+      } catch (_) {
+        return { ...clone(DEFAULT_CUSTOMIZATION), ...embedded };
+      }
     }
-    save(); renderRoster(); render();
-  }catch(err){alert('Could not import that roster. Please choose a valid Right Tech roster export.');} };
-  r.readAsText(f); e.target.value='';
-}
 
-/* ══════════════ INIT ══════════════ */
-async function init() {
-  const shared=await readSharedSetupFromUrl();
-  if (shared) {
-    roster=shared.roster; nextId=shared.nextId;
-    marketName=shared.marketName; marketLogo=shared.marketLogo; metricLabel=shared.metricLabel;
-    customSpecialties=shared.customSpecialties;
-    save(); saveBranding();
-    history.replaceState(null,'',location.pathname+location.search);
-  } else {
-    if (!load()) { roster = []; nextId = 1; customSpecialties=normalizeCustomSpecialties({}); save(); }
-    loadBranding();
-  }
-  updateBranding();
-  syncTradeRules();
-  populateEquipment();
-  updateAgeState();
-  weights = computePreset();
-  renderWeights();
-  renderRoster();
-  render();
-  if (shared) document.getElementById('save-note').textContent='Team setup installed and saved in this browser.';
-}
-init();
-</script>
-</body>
-</html>
+    let customization = loadCustomization();
+
+    function applyPalette(palette = customization.palette) {
+      Object.entries(palette || {}).forEach(([name, value]) => {
+        if (/^#[0-9a-f]{6}$/i.test(value)) document.documentElement.style.setProperty(name, value);
+      });
+    }
+
+    const originalLogoSrc = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23112543%22%2F%3E%3Cpath%20d%3D%22M60%2012%2099%2028v30c0%2026-19%2040-39%2051C40%2098%2021%2084%2021%2058V28Z%22%20fill%3D%22none%22%20stroke%3D%22%23e1a46b%22%20stroke-width%3D%225%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%2257%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3E5%E2%98%85%3C%2Ftext%3E%3Ctext%20x%3D%2260%22%20y%3D%2276%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%3ECALL%3C%2Ftext%3E%3C%2Fsvg%3E";
+    function renderLogo() {
+      const logo = document.getElementById("brandLogo");
+      logo.src = customization.logoData || originalLogoSrc;
+      logo.alt = customization.logoAlt || DEFAULT_CUSTOMIZATION.logoAlt;
+      document.getElementById("logoAlt").value = logo.alt;
+    }
+
+    const editableSelector = [
+      ".hero .eyebrow", ".hero h1", ".hero .brand-copy > p:last-child",
+      ".panel-head > div > p", ".share-card h2", ".share-card > p"
+    ].join(",");
+    const copyTargets = [...document.querySelectorAll(editableSelector)];
+    const baseCopy = copyTargets.map(element => element.innerHTML);
+    const embeddedCopy = embeddedJson("embeddedCopy", null);
+    function applyCopy(copy) {
+      if (!Array.isArray(copy)) return;
+      copyTargets.forEach((element, index) => {
+        if (typeof copy[index] === "string") element.innerHTML = copy[index];
+      });
+    }
+    try {
+      applyCopy(JSON.parse(localStorage.getItem(COPY_KEY) || "null") || embeddedCopy);
+    } catch (_) {
+      applyCopy(embeddedCopy);
+    }
+    const originalCopy = embeddedCopy || [...baseCopy];
+    applyPalette();
+    renderLogo();
+
+    function makeId() {
+      if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+      return `tech-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    }
+    const metricNames = [
+      "Maintenance Plan Conversion",
+      "Replacement Lead Conversion",
+      "Average Ticket",
+      "5-Star Google Reviews",
+      "IAQ Options per Opportunity"
+    ];
+
+    const defaults = {
+      schemaVersion: 3,
+      activeTeam: "selling",
+      teamOrder: ["selling", "service", "maintenance", "comfort-advisor"],
+      windowDays: 14,
+      teams: {
+        selling: {
+          label: "Selling Tech",
+          metrics: [
+            { name: metricNames[0], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[1], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[2], target: 0, weight: 0, type: "currency" },
+            { name: metricNames[3], target: 0, weight: 0, type: "number" },
+            { name: metricNames[4], target: 0, weight: 0, type: "decimal" }
+          ],
+          technicians: []
+        },
+        service: {
+          label: "Service",
+          metrics: [
+            { name: metricNames[0], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[1], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[2], target: 0, weight: 0, type: "currency" },
+            { name: metricNames[3], target: 0, weight: 0, type: "number" },
+            { name: metricNames[4], target: 0, weight: 0, type: "decimal" }
+          ],
+          technicians: []
+        },
+        maintenance: {
+          label: "Maintenance",
+          metrics: [
+            { name: metricNames[0], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[1], target: 0, weight: 0, type: "percent" },
+            { name: metricNames[2], target: 0, weight: 0, type: "currency" },
+            { name: metricNames[3], target: 0, weight: 0, type: "number" },
+            { name: metricNames[4], target: 0, weight: 0, type: "decimal" }
+          ],
+          technicians: []
+        },
+        "comfort-advisor": {
+          label: "Comfort Advisor",
+          metrics: [
+            { name: "Sales Close Rate", target: 0, weight: 0, type: "percent" },
+            { name: "Average Sale", target: 0, weight: 0, type: "currency" },
+            { name: "Financing Approval Rate", target: 0, weight: 0, type: "percent" },
+            { name: "Gross Margin", target: 0, weight: 0, type: "percent" },
+            { name: "5-Star Google Reviews", target: 0, weight: 0, type: "number" }
+          ],
+          technicians: []
+        }
+      }
+    };
+
+    let state = loadState();
+    let settingsOpen = false;
+    let openTech = null;
+    let editingNameTech = null;
+
+    function loadState() {
+      const fromLink = location.hash.startsWith("#team=") ? location.hash.slice(6) : "";
+      if (fromLink) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(fromLink))));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          history.replaceState(null, "", location.pathname + location.search);
+          setTimeout(() => notify("Team setup installed and saved in this browser."), 200);
+          return normalizeState(parsed);
+        } catch (_) {}
+      }
+      try {
+        return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)) || embeddedJson("embeddedState", null) || clone(defaults));
+      } catch (_) {
+        return clone(defaults);
+      }
+    }
+
+    function normalizeState(data) {
+      if (!data || !data.teams) return clone(defaults);
+      if (!data.schemaVersion) {
+        data.teams.selling ||= clone(defaults.teams.selling);
+        data.teams["comfort-advisor"] ||= clone(defaults.teams["comfort-advisor"]);
+        data.teamOrder = ["selling", "service", "maintenance", "comfort-advisor"]
+          .filter(id => data.teams[id]);
+        data.schemaVersion = 2;
+      }
+      if (Number(data.schemaVersion) < 3) {
+        Object.keys(data.teams).forEach(id => {
+          if (id === "selling" || id === "comfort-advisor" || !["service", "maintenance"].includes(id)) {
+            data.teams[id].metrics = metricsWithFiveExamples(data.teams[id].metrics);
+          }
+        });
+        data.schemaVersion = 3;
+      }
+      const teamIds = Object.keys(data.teams);
+      if (!teamIds.length) return clone(defaults);
+      const requestedOrder = Array.isArray(data.teamOrder) ? data.teamOrder : teamIds;
+      data.teamOrder = [...new Set([...requestedOrder.filter(id => data.teams[id]), ...teamIds])];
+      data.teamOrder.forEach(id => {
+        const current = data.teams[id];
+        current.label = String(current.label || "Untitled Team").trim() || "Untitled Team";
+        current.metrics = Array.isArray(current.metrics) && current.metrics.length
+          ? current.metrics
+          : clone(defaults.teams.service.metrics);
+        current.technicians = Array.isArray(current.technicians) ? current.technicians : [];
+      });
+      if (!data.teams[data.activeTeam]) data.activeTeam = data.teamOrder[0];
+      if (!Number(data.windowDays)) {
+        const oldDays = Number(String(data.window || "").match(/\d+/)?.[0]);
+        data.windowDays = oldDays || 14;
+      }
+      data.windowDays = Math.max(1, Math.round(Number(data.windowDays) || 14));
+      const maintenanceMetrics = data.teams?.maintenance?.metrics || [];
+      const maintenanceTotal = maintenanceMetrics.reduce((sum, metric) => sum + (Number(metric.weight) || 0), 0);
+      if (
+        maintenanceMetrics.length === 5 &&
+        Math.abs(maintenanceTotal - 1.1) < .0001 &&
+        Math.abs((Number(maintenanceMetrics[4].weight) || 0) - .2) < .0001
+      ) {
+        maintenanceMetrics[4].weight = .1;
+      }
+      return data;
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function team() { return state.teams[state.activeTeam]; }
+
+    function metricsWithFiveExamples(metrics) {
+      const filled = clone(Array.isArray(metrics) ? metrics : []);
+      const examples = defaults.teams.service.metrics;
+      while (filled.length < 5) filled.push(clone(examples[filled.length] || examples[examples.length - 1]));
+      return filled;
+    }
+
+    function scoreTech(tech) {
+      const metrics = team().metrics;
+      const weightTotal = metrics.reduce((sum, metric) => sum + Math.max(0, Number(metric.weight) || 0), 0);
+      if (!weightTotal) return { score: 0, detail: metrics.map(() => ({ attainment: 0, points: 0 })) };
+      const detail = metrics.map((metric, index) => {
+        const actual = Math.max(0, Number(tech.actuals[index]) || 0);
+        const target = Math.max(0, Number(metric.target) || 0);
+        const attainment = target ? Math.min(1, actual / target) : 0;
+        const points = attainment * Math.max(0, Number(metric.weight) || 0) / weightTotal;
+        return { attainment, points };
+      });
+      return { score: detail.reduce((sum, item) => sum + item.points, 0), detail };
+    }
+
+    function percent(value) { return `${Math.round((Number(value) || 0) * 100)}%`; }
+    function formatMetric(value, type) {
+      const n = Number(value) || 0;
+      if (type === "percent") return percent(n);
+      if (type === "currency") return n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    }
+
+    function editableValue(value, type, forcePercent = false) {
+      if (value === null || value === undefined || value === "") return "";
+      const n = Number(value) || 0;
+      if (forcePercent || type === "percent") {
+        return Number((n * 100).toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      }
+      if (type === "currency") {
+        return Math.round(n).toLocaleString();
+      }
+      return Number(n.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function inputValue(value, type, forcePercent = false) {
+      const number = Number(String(value ?? "").replace(/[$,%\s]/g, "").replaceAll(",", "")) || 0;
+      return Math.max(0, forcePercent || type === "percent" ? number / 100 : number);
+    }
+
+    function inputShell({ value, type, attributes, forcePercent = false }) {
+      const prefix = type === "currency" ? '<span class="input-affix">$</span>' : "";
+      const suffix = forcePercent || type === "percent" ? '<span class="input-affix suffix">%</span>' : "";
+      return `<div class="input-shell">${prefix}<input ${attributes} type="text" inputmode="decimal" value="${escapeAttr(editableValue(value, type, forcePercent))}">${suffix}</div>`;
+    }
+
+    function sortedTechs() {
+      return [...team().technicians].map(tech => ({ ...tech, result: scoreTech(tech) }))
+        .sort((a, b) => b.result.score - a.result.score || a.name.localeCompare(b.name));
+    }
+
+    function renderTeamSwitcher() {
+      document.getElementById("teamSwitcher").innerHTML = state.teamOrder.map(id => `
+        <button type="button" data-team="${escapeAttr(id)}" aria-selected="${id === state.activeTeam}">
+          ${escapeHtml(state.teams[id].label)}
+        </button>`).join("") + `
+        <button type="button" class="add-team-button" id="addTeam">+ Add Team</button>`;
+    }
+
+    function render() {
+      renderTeamSwitcher();
+      document.getElementById("panelTitle").textContent = `${team().label} Leaderboard`;
+      document.getElementById("deleteTeam").disabled = state.teamOrder.length === 1;
+      renderSummary();
+      renderWarning();
+      renderSettings();
+      renderLeaderboard();
+    }
+
+    function trackingWindow() {
+      return `Trailing ${state.windowDays} ${state.windowDays === 1 ? "Day" : "Days"}`;
+    }
+
+    function renderSummary() {
+      const techs = sortedTechs();
+      const avg = techs.length ? techs.reduce((sum, tech) => sum + tech.result.score, 0) / techs.length : 0;
+      document.getElementById("summary").innerHTML = `
+        <article class="summary-card"><span class="label">${escapeHtml(customization.topLabel)}</span><span class="value">${escapeHtml(techs[0]?.name || "—")}</span></article>
+        <article class="summary-card"><span class="label">${escapeHtml(customization.averageLabel)}</span><span class="value">${percent(avg)}</span></article>
+        <article class="summary-card"><span class="label">${escapeHtml(customization.windowLabel)}</span><span class="value">${trackingWindow()}</span></article>`;
+    }
+
+    function renderWarning() {
+      const total = team().metrics.reduce((sum, metric) => sum + (Number(metric.weight) || 0), 0);
+      document.getElementById("warning").innerHTML = Math.abs(total - 1) > .0001
+        ? `<p class="warning"><strong>Weights total ${percent(total)}.</strong> Scores are automatically normalized to a 100-point scale, so the ranking remains fair. Adjust the weights under Targets &amp; Weights when ready.</p>`
+        : "";
+    }
+
+    function renderSettings() {
+      const rows = team().metrics.map((metric, index) => `
+        <div class="settings-grid">
+          <input class="setting-input" data-setting="name" data-index="${index}" value="${escapeAttr(metric.name)}" aria-label="Metric ${index + 1} name">
+          ${inputShell({
+            value: metric.target,
+            type: metric.type,
+            attributes: `class="setting-input" data-setting="target" data-index="${index}" aria-label="${escapeAttr(metric.name)} target"`
+          })}
+          ${inputShell({
+            value: metric.weight,
+            type: "number",
+            forcePercent: true,
+            attributes: `class="setting-input" data-setting="weight" data-index="${index}" aria-label="${escapeAttr(metric.name)} weight"`
+          })}
+        </div>`).join("");
+      const total = team().metrics.reduce((sum, metric) => sum + (Number(metric.weight) || 0), 0);
+      const settings = document.getElementById("settings");
+      settings.className = `settings${settingsOpen ? " visible" : ""}`;
+      settings.innerHTML = `
+        <div class="settings-grid">
+          <strong>Trailing performance days</strong>
+          <input class="setting-input" data-setting="windowDays" type="number" min="1" max="365" step="1" value="${state.windowDays}" aria-label="Trailing performance days">
+          <span></span>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <div class="settings-grid">
+          <span class="head">Metric</span><span class="head">Target</span><span class="head">Weight</span>
+        </div>
+        ${rows}
+        <p class="weight-total">Current weight total: <strong>${percent(total)}</strong>. Ranking scores normalize automatically.</p>`;
+    }
+
+    function kpiStatus(actualValue, targetValue) {
+      if (actualValue === null || actualValue === undefined || actualValue === "") return { cls: "no-target", label: "No data imported" };
+      const actual = Number(actualValue) || 0;
+      const target = Number(targetValue) || 0;
+      if (target <= 0) return { cls: "no-target", label: "Target not set" };
+      const difference = actual - target;
+      if (Math.abs(difference) <= Math.max(1, Math.abs(target)) * 1e-10) return { cls: "at", label: "At target" };
+      return difference > 0 ? { cls: "above", label: "Above target" } : { cls: "below", label: "Below target · coach" };
+    }
+
+    function renderLeaderboard() {
+      const techs = sortedTechs();
+      document.getElementById("leaderboard").innerHTML = techs.length ? techs.map((tech, rank) => {
+        const isOpen = openTech === tech.id;
+        const metricRows = team().metrics.map((metric, index) => `
+          <div>${escapeHtml(metric.name)}</div>
+          <div>${inputShell({
+            value: tech.actuals[index] ?? "",
+            type: metric.type,
+            attributes: `class="metric-input" data-tech="${tech.id}" data-metric="${index}" aria-label="${escapeAttr(tech.name)} ${escapeAttr(metric.name)} actual"`
+          })}</div>
+          <div class="attain">${percent(tech.result.detail[index].attainment)}</div>
+          <div class="metric-score">${percent(tech.result.detail[index].points)}</div>`).join("");
+        const kpiChips = team().metrics.map((metric, index) => {
+          const actual = tech.actuals[index];
+          const status = kpiStatus(actual, metric.target);
+          const actualDisplay = actual === null || actual === undefined ? "—" : formatMetric(actual, metric.type);
+          const targetDisplay = formatMetric(metric.target, metric.type);
+          return `<div class="kpi-chip ${status.cls}" title="${escapeAttr(metric.name)}: ${escapeAttr(actualDisplay)} actual, ${escapeAttr(targetDisplay)} target. ${escapeAttr(status.label)}">
+            <span class="kpi-name">${escapeHtml(metric.name)}</span>
+            <span class="kpi-value">${escapeHtml(actualDisplay)}</span>
+          </div>`;
+        }).join("");
+        return `
+          <article class="tech${isOpen ? " open" : ""}" data-card="${tech.id}">
+            <div class="tech-main">
+              <div class="rank">${rank + 1}</div>
+              <div>
+                <div class="tech-name">${escapeHtml(tech.name)}</div>
+                <div class="tech-sub">${team().label} technician</div>
+              </div>
+              <div class="kpi-strip" aria-label="${escapeAttr(tech.name)} actual KPIs versus goals">${kpiChips}</div>
+              <div class="score-wrap">
+                <span class="score">${percent(tech.result.score)}</span>
+                <span class="score-label">Weighted Score</span>
+              </div>
+            </div>
+            <div class="details">
+              <div class="metric-grid">
+                <div class="grid-head">Metric</div><div class="grid-head">Actual</div><div class="grid-head attain">To Target</div><div class="grid-head">Points</div>
+                ${metricRows}
+              </div>
+              <div class="tech-tools">
+                ${editingNameTech === tech.id ? `
+                  <label class="rename-inline-label" for="rename-${escapeAttr(tech.id)}">Technician name</label>
+                  <input class="name-input rename-inline-input" id="rename-${escapeAttr(tech.id)}" data-rename-input="${escapeAttr(tech.id)}" value="${escapeAttr(tech.name)}" maxlength="120" aria-label="New name for ${escapeAttr(tech.name)}">
+                  <button type="button" class="btn small" data-save-rename="${escapeAttr(tech.id)}">Save name</button>
+                  <button type="button" class="btn small" data-cancel-rename="${escapeAttr(tech.id)}">Cancel</button>
+                ` : `
+                  <button type="button" class="btn small" data-rename="${escapeAttr(tech.id)}">Rename</button>
+                  <button type="button" class="btn danger small" data-remove="${escapeAttr(tech.id)}">Remove</button>
+                `}
+              </div>
+            </div>
+          </article>`;
+      }).join("") : `<div class="empty">No technicians yet. Add the first one to begin this batting order.</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[character]));
+    }
+    function escapeAttr(value) { return escapeHtml(value); }
+
+    function notify(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    document.getElementById("teamSwitcher").addEventListener("click", event => {
+      if (event.target.closest("#addTeam")) {
+        const label = prompt("New team name");
+        if (!label?.trim()) return;
+        const id = `team-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+        state.teams[id] = {
+          label: label.trim(),
+          metrics: metricsWithFiveExamples(team().metrics),
+          technicians: []
+        };
+        state.teamOrder.push(id);
+        state.activeTeam = id;
+        openTech = null;
+        settingsOpen = false;
+        save(); render();
+        notify(`${state.teams[id].label} batting order added.`);
+        return;
+      }
+      const button = event.target.closest("[data-team]");
+      if (!button) return;
+      state.activeTeam = button.dataset.team;
+      openTech = null;
+      settingsOpen = false;
+      save();
+      render();
+    });
+
+    document.getElementById("renameTeam").addEventListener("click", () => {
+      const label = prompt("Team name", team().label);
+      if (!label?.trim()) return;
+      team().label = label.trim();
+      save(); render();
+      notify("Team renamed.");
+    });
+
+    document.getElementById("deleteTeam").addEventListener("click", () => {
+      if (!editing) return;
+      if (state.teamOrder.length === 1) {
+        alert("Keep at least one batting order.");
+        return;
+      }
+      const id = state.activeTeam;
+      const label = team().label;
+      if (!confirm(`Delete the ${label} batting order and all of its technician data?`)) return;
+      const index = state.teamOrder.indexOf(id);
+      delete state.teams[id];
+      state.teamOrder = state.teamOrder.filter(teamId => teamId !== id);
+      state.activeTeam = state.teamOrder[Math.min(index, state.teamOrder.length - 1)];
+      openTech = null;
+      settingsOpen = false;
+      save(); render();
+      notify(`${label} batting order deleted.`);
+    });
+
+    document.getElementById("leaderboard").addEventListener("click", event => {
+      const remove = event.target.closest("[data-remove]");
+      if (remove) {
+        const tech = team().technicians.find(item => item.id === remove.dataset.remove);
+        if (tech && confirm(`Remove ${tech.name} from the ${team().label} batting order?`)) {
+          team().technicians = team().technicians.filter(item => item.id !== tech.id);
+          save(); render();
+        }
+        return;
+      }
+      const cancelRename = event.target.closest("[data-cancel-rename]");
+      if (cancelRename) {
+        editingNameTech = null;
+        renderLeaderboard();
+        return;
+      }
+      const saveRename = event.target.closest("[data-save-rename]");
+      if (saveRename) {
+        const id = saveRename.dataset.saveRename;
+        const tech = team().technicians.find(item => item.id === id);
+        const field = Array.from(document.querySelectorAll("[data-rename-input]")).find(item => item.dataset.renameInput === id);
+        const newName = field?.value.trim();
+        if (!tech || !newName) {
+          if (field) { field.setCustomValidity("Enter a technician name."); field.reportValidity(); }
+          return;
+        }
+        tech.name = newName;
+        editingNameTech = null;
+        save(); render();
+        notify(`Technician renamed to ${newName}.`);
+        return;
+      }
+      const rename = event.target.closest("[data-rename]");
+      if (rename) {
+        editingNameTech = rename.dataset.rename;
+        openTech = editingNameTech;
+        renderLeaderboard();
+        const field = Array.from(document.querySelectorAll("[data-rename-input]")).find(item => item.dataset.renameInput === editingNameTech);
+        if (field) { field.focus(); field.select(); }
+        return;
+      }
+      if (event.target.closest("input, button")) return;
+      const card = event.target.closest("[data-card]");
+      if (card) {
+        openTech = openTech === card.dataset.card ? null : card.dataset.card;
+        renderLeaderboard();
+      }
+    });
+
+    document.getElementById("leaderboard").addEventListener("keydown", event => {
+      const field = event.target.closest("[data-rename-input]");
+      if (!field) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const button = Array.from(document.querySelectorAll("[data-save-rename]")).find(item => item.dataset.saveRename === field.dataset.renameInput);
+        if (button) button.click();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        editingNameTech = null;
+        renderLeaderboard();
+      } else {
+        field.setCustomValidity("");
+      }
+    });
+
+    document.getElementById("leaderboard").addEventListener("change", event => {
+      const input = event.target.closest("[data-tech][data-metric]");
+      if (!input) return;
+      const tech = team().technicians.find(item => item.id === input.dataset.tech);
+      if (tech) {
+        const metricIndex = Number(input.dataset.metric);
+        tech.actuals[metricIndex] = input.value.trim() === "" ? null : inputValue(input.value, team().metrics[metricIndex].type);
+        save(); render();
+      }
+    });
+
+    document.getElementById("leaderboard").addEventListener("input", event => {
+      const input = event.target.closest("[data-tech][data-metric]");
+      if (!input) return;
+      const tech = team().technicians.find(item => item.id === input.dataset.tech);
+      if (tech) {
+        const metricIndex = Number(input.dataset.metric);
+        tech.actuals[metricIndex] = input.value.trim() === "" ? null : inputValue(input.value, team().metrics[metricIndex].type);
+        save();
+      }
+    });
+
+    document.getElementById("settings").addEventListener("change", event => {
+      const input = event.target.closest("[data-setting]");
+      if (!input) return;
+      if (input.dataset.setting === "windowDays") {
+        state.windowDays = Math.max(1, Math.min(365, Math.round(Number(input.value) || 14)));
+        save(); render();
+        return;
+      }
+      const metric = team().metrics[Number(input.dataset.index)];
+      if (input.dataset.setting === "name") metric.name = input.value.trim() || `Metric ${Number(input.dataset.index) + 1}`;
+      else if (input.dataset.setting === "weight") metric.weight = inputValue(input.value, "number", true);
+      else metric.target = inputValue(input.value, metric.type);
+      save(); render();
+    });
+
+    document.getElementById("settings").addEventListener("input", event => {
+      const input = event.target.closest("[data-setting]");
+      if (!input) return;
+      if (input.dataset.setting === "windowDays") {
+        state.windowDays = Math.max(1, Math.min(365, Math.round(Number(input.value) || 14)));
+        save();
+        renderSummary();
+        return;
+      }
+      if (input.dataset.setting === "name") return;
+      const metric = team().metrics[Number(input.dataset.index)];
+      if (input.dataset.setting === "weight") metric.weight = inputValue(input.value, "number", true);
+      else metric.target = inputValue(input.value, metric.type);
+      save();
+      renderSummary();
+      renderWarning();
+    });
+
+    document.getElementById("toggleSettings").addEventListener("click", () => {
+      settingsOpen = !settingsOpen;
+      renderSettings();
+    });
+
+    document.getElementById("addTech").addEventListener("click", () => {
+      const name = prompt(`New ${team().label} technician name`);
+      if (!name?.trim()) return;
+      const tech = { id: makeId(), name: name.trim(), actuals: team().metrics.map(() => 0) };
+      team().technicians.push(tech);
+      openTech = tech.id;
+      save(); render();
+    });
+
+    function normalizedHeader(value) {
+      return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    // Return null for missing or invalid values. A source zero is a real zero.
+    function readImportedNumber(raw, type) {
+      if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+      if (typeof raw === "number") return Number.isFinite(raw) && raw >= 0 ? raw : null;
+      const str = String(raw).trim();
+      const n = Number(str.replace(/[$,\s]/g, "").replace("%", ""));
+      if (!Number.isFinite(n) || n < 0) return null;
+      return type === "percent" && str.includes("%") ? n / 100 : n;
+    }
+
+    const importedNameAliases = ["name", "technician", "technician name", "tech", "tech name", "employee", "employee name"];
+    let pendingImport = null;
+
+    function extractImportSections(sheets) {
+      const valid = [];
+      const ignored = [];
+      Object.entries(sheets).forEach(([sheetName, rows]) => {
+        const populated = rows.filter(row => Array.isArray(row) && row.some(cell => String(cell ?? "").trim()));
+        if (!populated.length) { ignored.push(sheetName); return; }
+        const headerIndex = populated.findIndex(row => row.some(cell => importedNameAliases.includes(normalizedHeader(cell))));
+        if (headerIndex < 0) { ignored.push(sheetName); return; } // Filter sheets and report titles are NOT technicians.
+        const headers = populated[headerIndex].map(cell => String(cell ?? "").trim());
+        const nameIndex = headers.findIndex(x => importedNameAliases.includes(normalizedHeader(x)));
+        const names = populated.slice(headerIndex + 1).filter(row => {
+          const name = String(row[nameIndex] ?? "").trim();
+          const v = normalizedHeader(name);
+          return name && !["total", "grand total", "subtotal", "technician performance", "insert tech name here"].includes(v) &&
+            !importedNameAliases.includes(v) && !/^total\b/.test(v);
+        });
+        if (!names.length) { ignored.push(sheetName); return; }
+        valid.push({ sheetName, headers, nameIndex, rows:names });
+      });
+      return { valid, ignored };
+    }
+
+    function showImportReview(fileName, sections) {
+      if (!sections.valid.length) throw new Error("No technician data table with a recognized Name/Technician header was found.");
+      // Combine tables only if their columns are the same. Otherwise require separate imports.
+      const first = sections.valid[0];
+      const sameHeaders = sections.valid.every(section => JSON.stringify(section.headers.map(normalizedHeader)) === JSON.stringify(first.headers.map(normalizedHeader)));
+      if (!sameHeaders) throw new Error("Worksheets have different column layouts. Import them separately as CSV files so each mapping can be reviewed.");
+      pendingImport = { fileName, headers:first.headers, rows:sections.valid.flatMap(section => section.rows), ignored:sections.ignored };
+      const destination = document.getElementById("importDestination");
+      destination.innerHTML = state.teamOrder.map(id => `<option value="${escapeAttr(id)}">${escapeHtml(state.teams[id].label)}</option>`).join("");
+      destination.value = state.activeTeam; // Never infer a team from a report's business-unit text.
+      document.getElementById("importExisting").value = "skip";
+      document.getElementById("rememberImportMap").checked = true;
+      document.getElementById("importNames").textContent = pendingImport.rows.map(r => String(r[first.nameIndex]).trim()).join(" · ");
+      pendingImport.nameIndex = first.nameIndex;
+      document.getElementById("importReportInfo").textContent = `${fileName}: ${pendingImport.rows.length} technician rows found in ${sections.valid.map(x=>x.sheetName).join(", ")}. Skipped worksheets: ${sections.ignored.join(", ") || "none"}.`;
+      renderImportMappings();
+      document.getElementById("importReview").hidden = false;
+    }
+
+    // A saved profile belongs to one specific team and one exact report structure.
+    // Metric names also participate in the key so renaming a KPI cannot reuse a stale mapping.
+    function importProfileKey(destinationId) {
+      const signature = {
+        team: destinationId,
+        columns: pendingImport.headers.map(normalizedHeader),
+        nameColumn: pendingImport.nameIndex,
+        metrics: state.teams[destinationId].metrics.map(metric => normalizedHeader(metric.name))
+      };
+      return JSON.stringify(signature);
+    }
+
+    function renderImportMappings() {
+      if (!pendingImport) return;
+      const destinationId = document.getElementById("importDestination").value;
+      const metrics = state.teams[destinationId].metrics;
+      const choices = pendingImport.headers.map((h,i) => i === pendingImport.nameIndex ? null : `<option value="${i}">${escapeHtml(h || `Column ${i+1}`)}</option>`).filter(Boolean).join("");
+      document.getElementById("importMappings").innerHTML = metrics.map((metric,index) => {
+        const exact = pendingImport.headers.findIndex((h,i) => i !== pendingImport.nameIndex && normalizedHeader(h) === normalizedHeader(metric.name));
+        return `<label for="importMap${index}">${escapeHtml(metric.name)}</label><select id="importMap${index}" data-import-map="${index}"><option value="">Not in spreadsheet · leave blank</option>${choices}</select>`;
+      }).join("");
+      const saved = (state.importProfiles || {})[importProfileKey(destinationId)];
+      const status = document.getElementById("savedMappingStatus");
+      if (saved && Array.isArray(saved.mappings) && saved.mappings.length === metrics.length &&
+          saved.mappings.every(value => value === "" || (Number.isInteger(Number(value)) && Number(value) >= 0 && Number(value) < pendingImport.headers.length && Number(value) !== pendingImport.nameIndex))) {
+        saved.mappings.forEach((value,index) => { document.getElementById(`importMap${index}`).value = value; });
+        status.textContent = "Saved mapping loaded for this team and matching report layout. Review the columns before importing.";
+      } else {
+        metrics.forEach((metric,index) => {
+          const exact = pendingImport.headers.findIndex((h,i) => i !== pendingImport.nameIndex && normalizedHeader(h) === normalizedHeader(metric.name));
+          if (exact >= 0) document.getElementById(`importMap${index}`).value = String(exact);
+        });
+        status.textContent = "No saved mapping for this team and report layout. Confirm columns once, then ARMOR can reuse them.";
+      }
+      refreshImportAlert();
+    }
+
+    function refreshImportAlert() {
+      if (!pendingImport) return;
+      const selectors = [...document.querySelectorAll("[data-import-map]")];
+      const selected = selectors.map(el => el.value).filter(Boolean);
+      const duplicates = selected.filter((value,i) => selected.indexOf(value) !== i);
+      const incomplete = selectors.length - selected.length;
+      document.getElementById("importAlert").textContent = duplicates.length
+        ? "One source column is mapped to multiple KPIs. Check the mapping before importing."
+        : `${incomplete} KPI field(s) will remain blank for new technicians. Existing technicians will keep any values in those fields. Missing values are not treated as observed zero.`;
+      document.getElementById("confirmImport").disabled = Boolean(duplicates.length);
+    }
+
+    function finishImportReview() { pendingImport = null; document.getElementById("importReview").hidden = true; }
+    document.getElementById("cancelImport").addEventListener("click", finishImportReview);
+    document.getElementById("importDestination").addEventListener("change", renderImportMappings);
+    document.getElementById("importMappings").addEventListener("change", refreshImportAlert);
+
+    document.getElementById("confirmImport").addEventListener("click", () => {
+      if (!pendingImport) return;
+      const destinationId = document.getElementById("importDestination").value;
+      const targetTeam = state.teams[destinationId];
+      const mode = document.getElementById("importExisting").value;
+      const mappings = targetTeam.metrics.map((_,i) => document.getElementById(`importMap${i}`).value);
+      const selected = mappings.filter(Boolean);
+      if (new Set(selected).size !== selected.length) { alert("A spreadsheet column cannot map to two different KPIs."); return; }
+      if (!selected.length && !confirm("No KPI columns are mapped. Import technician names only?")) return;
+      const seen = new Set();
+      let added = 0, updated = 0, skipped = 0, duplicatesInFile = 0;
+      pendingImport.rows.forEach(row => {
+        const name = String(row[pendingImport.nameIndex] ?? "").trim();
+        const key = normalizedHeader(name);
+        if (!key || seen.has(key)) { duplicatesInFile++; return; }
+        seen.add(key);
+        const actuals = targetTeam.metrics.map((metric,index) => mappings[index] === "" ? null : readImportedNumber(row[Number(mappings[index])],metric.type));
+        const existing = targetTeam.technicians.find(x => normalizedHeader(x.name) === key);
+        if (existing) {
+          if (mode === "skip") { skipped++; return; }
+          // Never overwrite existing actuals with an unmatched/empty spreadsheet value.
+          actuals.forEach((actual,index) => { if (actual !== null) existing.actuals[index] = actual; });
+          updated++;
+        } else {
+          targetTeam.technicians.push({ id: makeId(), name, actuals });
+          added++;
+        }
+      });
+      // Persist only a manager-approved mapping, scoped to the team and exact report layout.
+      // Targets, weights, and display types are never read from the spreadsheet or changed here.
+      if (document.getElementById("rememberImportMap").checked) {
+        if (!state.importProfiles || typeof state.importProfiles !== "object") state.importProfiles = {};
+        state.importProfiles[importProfileKey(destinationId)] = { mappings: mappings.slice() };
+      }
+      // One commit to browser storage only after review and explicit confirmation.
+      const targetName = targetTeam.label;
+      finishImportReview();
+      save(); render();
+      notify(`${targetName}: ${added} added, ${updated} updated, ${skipped} existing skipped.`);
+      alert(`Import complete for ${targetName}.\nAdded: ${added}\nUpdated: ${updated}\nExisting skipped: ${skipped}\nDuplicate names in file: ${duplicatesInFile}\nUnmatched or blank KPI values are preserved as missing, not invented zeros.`);
+    });
+
+    async function importTechFile(file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      let sheets = {};
+      if (extension === "csv") {
+        const text = await file.text();
+        const rows = [];
+        let row = [], field = "", quoted = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '"') { if (quoted && text[i+1] === '"') { field += '"'; i++; } else quoted = !quoted; }
+          else if (ch === "," && !quoted) { row.push(field); field = ""; }
+          else if ((ch === "\n" || ch === "\r") && !quoted) { if (ch === "\r" && text[i+1] === "\n") i++; row.push(field); rows.push(row); row = []; field = ""; }
+          else field += ch;
+        }
+        row.push(field); rows.push(row);
+        sheets = { "CSV": rows };
+      } else {
+        if (!window.XLSX) throw new Error("The Excel reader did not load. Connect to the internet and retry, or save the report as CSV.");
+        const workbook = XLSX.read(await file.arrayBuffer(), {type:"array"});
+        workbook.SheetNames.forEach(sheetName => { sheets[sheetName] = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {header:1,defval:"",raw:true}); });
+      }
+      showImportReview(file.name, extractImportSections(sheets));
+    }
+
+    document.getElementById("importTechs").addEventListener("click", () => document.getElementById("techFile").click());
+    document.getElementById("techFile").addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try { await importTechFile(file); }
+      catch (error) { alert(error.message || "The technician list could not be imported."); }
+      finally { event.target.value = ""; }
+    });
+
+    document.getElementById("resetData").addEventListener("click", () => {
+      if (!confirm(`Reset the ${team().label} batting order to its starting targets, weights, and technician list?`)) return;
+      const active = state.activeTeam;
+      const label = team().label;
+      state.teams[active] = defaults.teams[active]
+        ? clone(defaults.teams[active])
+        : { label, metrics: clone(defaults.teams.service.metrics), technicians: [] };
+      state.activeTeam = active;
+      openTech = null;
+      save(); render();
+      notify(`${team().label} demo reset.`);
+    });
+
+    function fallbackCopy(text) {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      return copied;
+    }
+
+    document.getElementById("copyLink").addEventListener("click", () => {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      const link = `${location.href.split("#")[0]}#team=${payload}`;
+      const field = document.getElementById("shareLinkField");
+      field.value = link;
+      document.getElementById("shareModal").hidden = false;
+      field.focus();
+      field.select();
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link).catch(() => {});
+    });
+
+    document.getElementById("closeShare").addEventListener("click", () => {
+      document.getElementById("shareModal").hidden = true;
+    });
+
+    document.getElementById("copyShare").addEventListener("click", () => {
+      const field = document.getElementById("shareLinkField");
+      field.focus();
+      field.select();
+      try {
+        if (fallbackCopy(field.value)) {
+          notify("Team Link copied.");
+          return;
+        }
+      } catch (_) {}
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(field.value)
+          .then(() => notify("Team Link copied."))
+          .catch(() => prompt("Copy this Team Link", field.value));
+      } else {
+        prompt("Copy this Team Link", field.value);
+      }
+    });
+
+    const editorBar = document.getElementById("editorBar");
+    const editorStatus = document.getElementById("editorStatus");
+    const customizer = document.getElementById("customizer");
+    const paletteInputs = [...document.querySelectorAll("[data-color-var]")];
+    let editing = false;
+    let customizationDirty = false;
+
+    function setEditorStatus(message) {
+      editorStatus.textContent = message;
+    }
+
+    function markCustomizationDirty(message = "Unsaved customization") {
+      customizationDirty = true;
+      setEditorStatus(message);
+      document.getElementById("editToggle").textContent = editing ? "Finish editing" : "Customize tool · unsaved";
+    }
+
+    function syncMarketSettings() {
+      paletteInputs.forEach(input => {
+        input.value = customization.palette?.[input.dataset.colorVar] || DEFAULT_CUSTOMIZATION.palette[input.dataset.colorVar];
+      });
+      document.getElementById("topLabel").value = customization.topLabel;
+      document.getElementById("averageLabel").value = customization.averageLabel;
+      document.getElementById("windowLabel").value = customization.windowLabel;
+      document.getElementById("logoAlt").value = customization.logoAlt;
+    }
+
+    function setEditing(enabled) {
+      editing = enabled;
+      document.body.classList.toggle("editing", enabled);
+      editorBar.hidden = !enabled;
+      document.getElementById("editToggle").setAttribute("aria-pressed", String(enabled));
+      document.getElementById("editToggle").textContent = enabled ? "Finish editing" : (customizationDirty ? "Customize tool · unsaved" : "Customize tool");
+      copyTargets.forEach(element => {
+        if (enabled) {
+          element.setAttribute("contenteditable", "true");
+          element.setAttribute("spellcheck", "true");
+          element.setAttribute("data-editor-target", "");
+        } else {
+          element.removeAttribute("contenteditable");
+          element.removeAttribute("spellcheck");
+          element.removeAttribute("data-editor-target");
+        }
+      });
+      if (enabled) {
+        syncMarketSettings();
+        setEditorStatus("Editing is on");
+      } else {
+        customizer.hidden = true;
+      }
+    }
+
+    function applyMarketSettings() {
+      const topLabel = document.getElementById("topLabel").value.trim();
+      const averageLabel = document.getElementById("averageLabel").value.trim();
+      const windowLabel = document.getElementById("windowLabel").value.trim();
+      if (!topLabel || !averageLabel || !windowLabel) {
+        alert("Every display label needs a value.");
+        return;
+      }
+      customization.topLabel = topLabel;
+      customization.averageLabel = averageLabel;
+      customization.windowLabel = windowLabel;
+      customization.logoAlt = document.getElementById("logoAlt").value.trim() || DEFAULT_CUSTOMIZATION.logoAlt;
+      save();
+      renderLogo();
+      render();
+      customizer.hidden = true;
+      markCustomizationDirty("Market settings applied · save or download to keep them");
+    }
+
+    function saveCustomization() {
+      try {
+        localStorage.setItem(CUSTOMIZATION_KEY, JSON.stringify(customization));
+        localStorage.setItem(COPY_KEY, JSON.stringify(copyTargets.map(element => element.innerHTML)));
+        save();
+        customizationDirty = false;
+        setEditorStatus("Customization saved in this browser");
+      } catch (_) {
+        setEditorStatus("Browser saving is unavailable · download the customized file instead");
+      }
+    }
+
+    function customizedDocument() {
+      document.getElementById("embeddedCustomization").textContent = JSON.stringify(customization).replaceAll("<", "\\u003c");
+      document.getElementById("embeddedCopy").textContent = JSON.stringify(copyTargets.map(element => element.innerHTML)).replaceAll("<", "\\u003c");
+      document.getElementById("embeddedState").textContent = JSON.stringify(state).replaceAll("<", "\\u003c");
+      const documentClone = document.documentElement.cloneNode(true);
+      documentClone.querySelector("body").classList.remove("editing");
+      documentClone.querySelector("#editorBar").setAttribute("hidden", "");
+      documentClone.querySelector("#customizer").setAttribute("hidden", "");
+      const toggle = documentClone.querySelector("#editToggle");
+      toggle.setAttribute("aria-pressed", "false");
+      toggle.textContent = "Customize tool";
+      documentClone.querySelectorAll("[data-editor-target], [contenteditable], [spellcheck]").forEach(element => {
+        element.removeAttribute("data-editor-target");
+        element.removeAttribute("contenteditable");
+        element.removeAttribute("spellcheck");
+      });
+      return "<!doctype html>\n" + documentClone.outerHTML;
+    }
+
+    function downloadCustomizedFile() {
+      saveCustomization();
+      const file = new Blob([customizedDocument()], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Batting-Order-Customized.html";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      customizationDirty = false;
+      setEditorStatus("Customized batting-order file downloaded");
+    }
+
+    function restoreCustomization() {
+      if (!confirm("Restore the original ARMOR logo, colors, labels, and wording? Technician results will remain.")) return;
+      customization = clone(DEFAULT_CUSTOMIZATION);
+      applyCopy(originalCopy);
+      applyPalette();
+      renderLogo();
+      try {
+        localStorage.removeItem(CUSTOMIZATION_KEY);
+        localStorage.removeItem(COPY_KEY);
+      } catch (_) {}
+      save();
+      render();
+      syncMarketSettings();
+      customizationDirty = false;
+      setEditorStatus("Original ARMOR design restored");
+    }
+
+    document.getElementById("editToggle").addEventListener("click", () => setEditing(!editing));
+    document.getElementById("finishEditing").addEventListener("click", () => setEditing(false));
+    document.getElementById("openCustomizer").addEventListener("click", () => {
+      syncMarketSettings();
+      customizer.hidden = false;
+    });
+    document.getElementById("closeCustomizer").addEventListener("click", () => { customizer.hidden = true; });
+    document.getElementById("applyMarketSettings").addEventListener("click", applyMarketSettings);
+    document.getElementById("saveCustomization").addEventListener("click", saveCustomization);
+    document.getElementById("downloadCustomized").addEventListener("click", downloadCustomizedFile);
+    document.getElementById("restoreCustomization").addEventListener("click", restoreCustomization);
+    document.getElementById("resetLabels").addEventListener("click", () => {
+      document.getElementById("topLabel").value = DEFAULT_CUSTOMIZATION.topLabel;
+      document.getElementById("averageLabel").value = DEFAULT_CUSTOMIZATION.averageLabel;
+      document.getElementById("windowLabel").value = DEFAULT_CUSTOMIZATION.windowLabel;
+      setEditorStatus("Original labels loaded · select Apply settings to use them");
+    });
+    paletteInputs.forEach(input => input.addEventListener("input", () => {
+      customization.palette = { ...customization.palette, [input.dataset.colorVar]: input.value };
+      applyPalette();
+      markCustomizationDirty("Unsaved color changes");
+    }));
+    document.getElementById("resetPalette").addEventListener("click", () => {
+      customization.palette = clone(DEFAULT_CUSTOMIZATION.palette);
+      applyPalette();
+      syncMarketSettings();
+      markCustomizationDirty("Original colors restored · save or download to keep them");
+    });
+    document.getElementById("logoAlt").addEventListener("input", event => {
+      customization.logoAlt = event.target.value.trim() || DEFAULT_CUSTOMIZATION.logoAlt;
+      renderLogo();
+      markCustomizationDirty("Unsaved logo changes");
+    });
+    document.getElementById("logoFile").addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        event.target.value = "";
+        alert("Choose a logo file smaller than 2 MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        customization.logoData = reader.result;
+        renderLogo();
+        markCustomizationDirty("Logo added · save or download to keep it");
+      });
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("removeLogo").addEventListener("click", () => {
+      customization.logoData = "";
+      document.getElementById("logoFile").value = "";
+      renderLogo();
+      markCustomizationDirty("Original ARMOR logo restored");
+    });
+    copyTargets.forEach(element => element.addEventListener("input", () => {
+      if (editing) markCustomizationDirty("Unsaved wording changes");
+    }));
+    window.addEventListener("beforeunload", event => {
+      if (!customizationDirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    render();
+  </script>
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></html>
